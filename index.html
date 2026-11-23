@@ -54,11 +54,16 @@
   .wd b { display:block; font-size:15px; color:var(--txt); font-weight:600; }
   .wd.sel { border-color:var(--pri); }
   .wd.today b { color:var(--pri); }
-  .wd small { display:block; font-size:14px; line-height:1.25; color:var(--txt); margin-top:1px; }
-  .wd small.w { color:#27500A; }
-  .wd.over small.p { color:var(--warn); font-weight:600; }
-  .wlg { display:flex; gap:14px; font-size:12px; color:var(--mut); margin:6px 2px 0; }
-  .wlg b { font-weight:400; color:#27500A; }
+  .wd b { margin-bottom:3px; }
+  .wd .pl { margin:0 3px 3px; border-radius:6px; padding:2px 0; font-size:14px; line-height:1.25; }
+  .wd .pl small { display:block; font-size:14px; }
+  .wd .pl .p { font-weight:600; }
+  .wd .pl .w { font-weight:400; }
+  .wd .pl.w0 { background:#B5D4F4; color:#042C53; }
+  .wd .pl.p0 { background:#C0DD97; color:#173404; }
+  .wd .pl.ov .p { color:#854F0B; }
+  .wlg { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--mut); margin:8px 2px 0; align-items:center; }
+  .wlg i { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin-right:5px; }
   .meter { margin:10px 0 2px; }
   .meter .lbl { display:flex; justify-content:space-between; font-size:14px; color:var(--mut); margin-bottom:4px; }
   .bar { height:10px; border-radius:6px; background:var(--line); overflow:hidden; }
@@ -205,7 +210,7 @@
       <button class="sec" id="next">›</button>
     </div>
     <div class="week" id="week"></div>
-    <div class="wlg"><span>rând 1: planificat</span><b>rând 2: lucrat</b></div>
+    <div class="wlg"><span><i style="background:#B5D4F4"></i>Work Plan</span><span><i style="background:#C0DD97"></i>Personal Plan</span></div>
     <div class="meter">
       <div class="lbl"><span>Planificat (estimat)</span><span id="plannedTxt"></span></div>
       <div class="bar" id="plannedBar"><i></i></div>
@@ -555,12 +560,12 @@
     const w = $('week'); w.innerHTML = '';
     for (let i = 0; i < 7; i++) {
       const d = new Date(mon); d.setDate(mon.getDate() + i);
-      const k = ymd(d), p = plannedMin(k), wk = workedMin(k);
-      const hh = m => m ? (Math.round(m / 6) / 10) + 'h' : '–';
+      const k = ymd(d), hh = m => m ? (Math.round(m / 6) / 10) + 'h' : '–';
       const el = document.createElement('div');
-      el.className = 'wd' + (k === curDay ? ' sel' : '') + (k === today ? ' today' : '') + (p >= limitMin() ? ' over' : '');
+      el.className = 'wd' + (k === curDay ? ' sel' : '') + (k === today ? ' today' : '');
       el.dataset.d = k;
-      el.innerHTML = `${dayShort[d.getDay()]}<b>${d.getDate()}</b><small class="p">${hh(p)}</small><small class="w">${hh(wk)}</small>`;
+      const blk = (pl, cls) => { const p = plannedMin(k, pl), wk = workedMin(k, pl); return `<div class="pl ${cls}${p >= limitMin(pl) ? ' ov' : ''}"><small class="p">${hh(p)}</small><small class="w">${hh(wk)}</small></div>`; };
+      el.innerHTML = `${dayShort[d.getDay()]}<b>${d.getDate()}</b>${blk('w', 'w0')}${blk('p', 'p0')}`;
       w.appendChild(el);
     }
   }
