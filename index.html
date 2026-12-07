@@ -1325,7 +1325,8 @@
   function wkEdSave(id) {
     const v = ($('wkEdIn') ? $('wkEdIn').value : wkEdV).trim();
     if (!v) { if ($('wkEdIn')) $('wkEdIn').focus(); return; }
-    edW(W => { const c = W.cap.find(x => x.id === id); if (!c) return; const old = c.t; if (old !== v) for (const g of W.big) if (g.cid === id || (!g.cid && !g.tid && g.t === old)) { g.t = v; g.cid = id; } c.t = v; }, true);
+    edW(W => { const c = W.cap.find(x => x.id === id); if (!c) return; const old = c.t, tk = c.tid ? state.tasks.find(x => x.id === c.tid) : null; if (tk) tk.title = v; if (old !== v) for (const g of W.big) if (g.cid === id || (tk && g.tid === tk.id) || (!g.cid && !g.tid && g.t === old)) { g.t = v; if (!g.tid) g.cid = id; } c.t = v; }, true);
+    render();
     wkEd = null; renderWk();
   }
   function wkMove() {
@@ -1352,10 +1353,12 @@
     if (wkP.mode === 'big') {
       const i = wkP.i, big = W.big;
       $('wkPkH').textContent = 'Big ' + (i + 1);
-      const usedC = c => big.findIndex((g, j) => j !== i && !g.tid && g.t === c.t), usedT = t => big.findIndex((g, j) => j !== i && g.tid === t.id);
-      const dos = W.cap.filter(c => c.k === 'DO' && !c.tid);
-      if (dos.length) h += '<div class="gh">Elemente DO</div>' + dos.map(c => { const u = usedC(c); return item('c:' + c.id, c.t, u >= 0 ? 'deja la ' + (u + 1) : '', u >= 0); }).join('');
-      if (wt.length) h += '<div class="gh">Task-uri din săptămână</div>' + wt.map(t => { const u = usedT(t); return item('t:' + t.id, t.title, u >= 0 ? 'deja la ' + (u + 1) : (t.done ? 'gata ✓' : ''), u >= 0); }).join('');
+      const capTk = c => c.tid ? state.tasks.find(t => t.id === c.tid) : null;
+      const usedC = c => big.findIndex((g, j) => j !== i && (c.tid && capTk(c) ? g.tid === c.tid : (g.cid === c.id || (!g.cid && !g.tid && g.t === c.t)))), usedT = t => big.findIndex((g, j) => j !== i && g.tid === t.id);
+      const dos = W.cap.filter(c => c.k === 'DO'), dtid = new Set(dos.map(c => capTk(c)).filter(Boolean).map(t => t.id));
+      if (dos.length) h += '<div class="gh">Elemente DO</div>' + dos.map(c => { const u = usedC(c), k = capTk(c); return item('c:' + c.id, k ? k.title : c.t, u >= 0 ? 'deja la ' + (u + 1) : (k ? (k.done ? 'gata ✓' : 'task') : ''), u >= 0); }).join('');
+      const wt2 = wt.filter(t => !dtid.has(t.id));
+      if (wt2.length) h += '<div class="gh">Task-uri din săptămână</div>' + wt2.map(t => { const u = usedT(t); return item('t:' + t.id, t.title, u >= 0 ? 'deja la ' + (u + 1) : (t.done ? 'gata ✓' : ''), u >= 0); }).join('');
       if (!h) h = '<div class="hint">Nimic de ales încă. Adaugă elemente DO la pasul 1–2 sau task-uri la pasul 4.</div>';
       $('wkPkClr').textContent = 'Golește locul ' + (i + 1); $('wkPkClr').hidden = !(big[i].t || big[i].tid);
     } else {
@@ -1379,7 +1382,7 @@
   $('wkPkL').onclick = e => {
     const b = e.target.closest('button.pki'); if (!b || b.disabled || !wkP) return;
     const v = b.dataset.v, id = v.slice(2), W = getW(); let t = '', tid = '', cid = '';
-    if (v[0] === 'c') { const c = W.cap.find(x => x.id === id); if (!c) return; t = c.t; cid = c.id; }
+    if (v[0] === 'c') { const c = W.cap.find(x => x.id === id); if (!c) return; const k = c.tid ? state.tasks.find(x => x.id === c.tid) : null; t = k ? k.title : c.t; tid = k ? k.id : ''; cid = c.id; }
     else if (v[0] === 't') { const k = state.tasks.find(x => x.id === id); if (!k) return; t = k.title; tid = k.id; }
     else { const g = W.big[+id]; if (!g) return; const k = g.tid ? state.tasks.find(x => x.id === g.tid) : null; t = k ? k.title : g.t; tid = g.tid || ''; }
     if (wkP.mode === 'big') edW(w => { w.big[wkP.i].t = t; w.big[wkP.i].tid = tid; w.big[wkP.i].cid = cid; }, true); else edW(w => { w.mon.a = t; w.mon.tid = tid; }, true);
