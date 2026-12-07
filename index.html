@@ -905,7 +905,7 @@
   function openReport() { repRef = ymd(new Date()); renderReport(); $('report').hidden = false; $('report').scrollTop = 0; try { history.pushState({ r: 1 }, ''); } catch (e) {} }
   function closeReport() { $('report').hidden = true; }
   function closeDetail() { $('detail').hidden = true; openId = null; render(); if (!$('wkSheet').hidden) renderWk(); }
-  window.addEventListener('popstate', () => { if (!$('detail').hidden) closeDetail(); else if (!$('report').hidden) closeReport(); else if (!$('wkSheet').hidden) closeWk(); });
+  window.addEventListener('popstate', () => { if (!$('wkPk').hidden || !$('wkOv').hidden) { $('wkPk').hidden = true; $('wkOv').hidden = true; try { history.pushState({ w: 1 }, ''); } catch (e) {} } else if (!$('detail').hidden) closeDetail(); else if (!$('report').hidden) closeReport(); else if (!$('wkSheet').hidden) closeWk(); });
 
   function renderDetail(withSessions) {
     const t = cur(); if (!t) return;
@@ -1247,12 +1247,12 @@
     const tg = (id, k) => `<button type="button" class="tg ${k}" data-a="tag" data-id="${id}" aria-label="Schimbă eticheta">${TAGN[k]}</button>`;
     // 1
     let s1 = `<div class="hint">„Ce mi-e frică să nu uit?” Nu organiza încă.</div><div class="row2"><input type="text" id="wkCapIn" placeholder="Scrie ceva și apasă Enter…" autocomplete="off"><button type="button" class="stp" id="wkCapAdd" aria-label="Adaugă element" data-a="cap">${SVGP}</button></div>`;
-    s1 += W.cap.length ? W.cap.map(c => wkEd === c.id ? `<div class="edr"><input type="text" id="wkEdIn" value="${escW(wkEdV)}" maxlength="200" autocomplete="off" aria-label="Denumire"><div class="ac2"><button type="button" data-a="edsave" data-id="${c.id}">Salvează</button><button type="button" class="sec" data-a="edno">Anulează</button></div></div>` : wkDel === c.id ? `<div class="conf"><div class="q">Ștergi „${escW(c.t)}”?</div><div class="ac2"><button type="button" class="dng" data-a="delyes" data-id="${c.id}">Da, șterge</button><button type="button" class="sec" data-a="delno">Nu</button></div></div>` : `<div class="wki"><button type="button" class="etx" data-a="edit" data-id="${c.id}" aria-label="Editează denumirea">${escW(c.t)}</button>${tg(c.id, c.k)}<button type="button" class="xb" data-a="del" data-id="${c.id}" aria-label="Șterge elementul">×</button></div>`).join('') : '';
+    s1 += W.cap.length ? W.cap.map(c => wkEd === c.id ? `<div class="edr"><input type="text" id="wkEdIn" value="${escW(wkEdV)}" maxlength="200" autocomplete="off" aria-label="Denumire"><div class="ac2"><button type="button" data-a="edsave" data-id="${c.id}">Salvează</button><button type="button" class="sec" data-a="edno">Anulează</button></div></div>` : wkDel === c.id ? `<div class="conf"><div class="q">Ștergi „${escW(capTitle(c))}”?${capTk(c) ? ` <b>Se șterge și task-ul din ${escW(capTk(c).date.slice(8) + '.' + capTk(c).date.slice(5, 7))}</b>${capTk(c).done ? ' (terminat)' : ''}${workedSec(capTk(c)) > 0 ? ' (cu timp lucrat)' : ''}.` : ''}</div><div class="ac2"><button type="button" class="dng" data-a="delyes" data-id="${c.id}">Da, șterge</button><button type="button" class="sec" data-a="delno">Nu</button></div></div>` : `<div class="wki"><button type="button" class="etx" data-a="edit" data-id="${c.id}" aria-label="Editează denumirea">${escW(capTitle(c))}</button>${tg(c.id, c.k)}<button type="button" class="xb" data-a="del" data-id="${c.id}" aria-label="Șterge elementul">×</button></div>`).join('') : '';
     // 2
     let s2 = `<div class="hint">Atingi eticheta unui element ca să o schimbi (DO → SCHEDULE → WAIT → LATER). La DO și SCHEDULE poți crea direct un task, cu „→ Zi”.</div>`;
     for (const k of ['DO', 'SC', 'WA', 'LA', '']) {
       const g = W.cap.filter(c => (c.k || '') === k); if (!g.length) continue;
-      s2 += `<div class="gh">${k ? TAGN[k] : 'Nesortate'} · ${g.length}</div>` + g.map(c => `<div class="wki"><span class="wkt">${escW(c.t)}</span>${c.tid ? `<span class="okd">✓ ${escW(c.day ? dm(new Date(c.day + 'T12:00:00')) : '')}</span>` : (k === 'DO' || k === 'SC') ? `<button type="button" class="go" data-a="toDay" data-id="${c.id}">→ Zi</button>` : ''}${tg(c.id, c.k)}</div>`).join('');
+      s2 += `<div class="gh">${k ? TAGN[k] : 'Nesortate'} · ${g.length}</div>` + g.map(c => `<div class="wki"><span class="wkt">${escW(capTitle(c))}</span>${capTk(c) ? `<span class="okd">✓ ${escW(dm(new Date(capTk(c).date + 'T12:00:00')))}</span>` : (k === 'DO' || k === 'SC') ? `<button type="button" class="go" data-a="toDay" data-id="${c.id}">→ Zi</button>` : ''}${tg(c.id, c.k)}</div>`).join('');
     }
     if (!W.cap.length) s2 += '<div class="hint">Nimic de sortat încă. Adaugă elemente la pasul 1.</div>';
     // 3
@@ -1279,6 +1279,8 @@
     $('wkBody').innerHTML = secBox('s1', 1, 'Golește-ți capul', '2 min', s1) + secBox('s2', 2, 'Sortează lista', '3 min', s2) + secBox('s3', 3, 'Alege Big 3', '4 min', s3) + secBox('s4', 4, 'Task-uri pe zile', '3 min', s4) + secBox('s5', 5, 'Pregătește lunea', '3 min', s5) + secBox('s6', 6, 'Review', 'la final', s6);
     if (keep) { const el = $('wkBody').querySelector(`[data-p="${keep}"]`); if (el) el.focus(); }
   }
+  const capTk = c => (c.tid ? state.tasks.find(t => t.id === c.tid) : null) || null;
+  const capTitle = c => { const k = capTk(c); return k ? k.title : c.t; };
   const clearBigFor = (W, c) => { for (const g of W.big) if (g.cid === c.id || (!g.cid && !g.tid && g.t && g.t === c.t)) { g.t = ''; g.tid = ''; g.cid = ''; } };
   const getPath = (o, p) => p.split('.').reduce((x, k) => (x == null ? x : x[k]), o);
   const setPath = (o, p, v) => { const ks = p.split('.'), last = ks.pop(); const t = ks.reduce((x, k) => x[k], o); t[last] = v; };
@@ -1306,12 +1308,12 @@
     if (a === 'tog') { const s = b.dataset.sec; wkClosed.has(s) ? wkClosed.delete(s) : wkClosed.add(s); renderWk(); }
     else if (a === 'cap') wkAddCap();
     else if (a === 'tag') { edW(W => { const c = W.cap.find(x => x.id === id); if (c) { const was = c.k; c.k = TAGS[(TAGS.indexOf(c.k || '') + 1) % TAGS.length]; if (was === 'DO' && c.k !== 'DO') clearBigFor(W, c); } }, true); renderWk(); }
-    else if (a === 'edit') { const c = getW().cap.find(x => x.id === id); if (c) { wkEd = id; wkEdV = c.t; wkDel = null; renderWk(); const n = $('wkEdIn'); if (n) { n.focus(); n.select(); } } }
+    else if (a === 'edit') { const c = getW().cap.find(x => x.id === id); if (c) { wkEd = id; wkEdV = capTitle(c); wkDel = null; renderWk(); const n = $('wkEdIn'); if (n) { n.focus(); n.select(); } } }
     else if (a === 'edno') { wkEd = null; renderWk(); }
     else if (a === 'edsave') wkEdSave(id);
     else if (a === 'del') { wkDel = id; renderWk(); }
     else if (a === 'delno') { wkDel = null; renderWk(); }
-    else if (a === 'delyes') { wkDel = null; edW(W => { const c = W.cap.find(x => x.id === id); if (c) clearBigFor(W, c); W.cap = W.cap.filter(x => x.id !== id); }, true); renderWk(); }
+    else if (a === 'delyes') { wkDel = null; edW(W => { const c = W.cap.find(x => x.id === id); if (c) { const tk = capTk(c); clearBigFor(W, c); if (tk) { for (const g of W.big) if (g.tid === tk.id) { g.t = ''; g.tid = ''; g.cid = ''; } if (W.mon.tid === tk.id) { W.mon.a = ''; W.mon.tid = ''; } state.tasks = state.tasks.filter(x => x !== tk); state.deleted[tk.id] = Date.now(); } } W.cap = W.cap.filter(x => x.id !== id); }, true); render(); renderWk(); }
     else if (a === 'bigpick') wkPickOpen('big', +b.dataset.i);
     else if (a === 'firstpick') wkPickOpen('first', 0);
     else if (a === 'sel') { wkUnsel.has(id) ? wkUnsel.delete(id) : wkUnsel.add(id); renderWk(); }
