@@ -1,4 +1,4 @@
-const CACHE = 'plan8h-v44';
+const CACHE = 'plan8h-v45';
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
