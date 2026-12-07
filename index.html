@@ -1276,7 +1276,7 @@
     // review
     const s6 = weekSummary() + wkResched();
     const keep = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.p : null;
-    $('wkBody').innerHTML = secBox('s1', 1, 'Ce am de făcut?', '2 min', s1) + secBox('s2', 2, 'Sortează lista', '3 min', s2) + secBox('s3', 3, 'Alege Big 3', '4 min', s3) + secBox('s4', 4, 'Task-uri pe zile', '3 min', s4) + secBox('s5', 5, 'Pregătește lunea', '3 min', s5) + secBox('s6', 6, 'Review', 'la final', s6);
+    $('wkBody').innerHTML = secBox('s1', 1, 'Ce am de făcut?', '2 min', s1) + secBox('s2', 2, 'Sortează lista', '3 min', s2) + secBox('s3', 3, 'Alege Big 3', '4 min', s3) + secBox('s4', 4, 'Task-uri pe zile', '3 min', s4) + secBox('s5', 5, 'Planificare - Luni', '3 min', s5) + secBox('s6', 6, 'Review', 'la final', s6);
     if (keep) { const el = $('wkBody').querySelector(`[data-p="${keep}"]`); if (el) el.focus(); }
   }
   const capTk = c => (c.tid ? state.tasks.find(t => t.id === c.tid) : null) || null;
