@@ -1274,6 +1274,7 @@
     $('wkBody').innerHTML = secBox('s1', 1, 'Golește-ți capul', '2 min', s1) + secBox('s2', 2, 'Sortează lista', '3 min', s2) + secBox('s3', 3, 'Alege Big 3', '4 min', s3) + secBox('s4', 4, 'Task-uri pe zile', '3 min', s4) + secBox('s5', 5, 'Pregătește lunea', '3 min', s5) + secBox('s6', 6, 'Review', 'la final', s6);
     if (keep) { const el = $('wkBody').querySelector(`[data-p="${keep}"]`); if (el) el.focus(); }
   }
+  const clearBigFor = (W, c) => { for (const g of W.big) if (g.cid === c.id || (!g.cid && !g.tid && g.t && g.t === c.t)) { g.t = ''; g.tid = ''; g.cid = ''; } };
   const getPath = (o, p) => p.split('.').reduce((x, k) => (x == null ? x : x[k]), o);
   const setPath = (o, p, v) => { const ks = p.split('.'), last = ks.pop(); const t = ks.reduce((x, k) => x[k], o); t[last] = v; };
   const renderWkSafe = () => { const ae = document.activeElement; if (ae && $('wkBody').contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; renderWk(); };
@@ -1298,10 +1299,10 @@
     const a = b.dataset.a, id = b.dataset.id;
     if (a === 'tog') { const s = b.dataset.sec; wkClosed.has(s) ? wkClosed.delete(s) : wkClosed.add(s); renderWk(); }
     else if (a === 'cap') wkAddCap();
-    else if (a === 'tag') { edW(W => { const c = W.cap.find(x => x.id === id); if (c) c.k = TAGS[(TAGS.indexOf(c.k || '') + 1) % TAGS.length]; }, true); renderWk(); }
+    else if (a === 'tag') { edW(W => { const c = W.cap.find(x => x.id === id); if (c) { const was = c.k; c.k = TAGS[(TAGS.indexOf(c.k || '') + 1) % TAGS.length]; if (was === 'DO' && c.k !== 'DO') clearBigFor(W, c); } }, true); renderWk(); }
     else if (a === 'del') { wkDel = id; renderWk(); }
     else if (a === 'delno') { wkDel = null; renderWk(); }
-    else if (a === 'delyes') { wkDel = null; edW(W => { W.cap = W.cap.filter(x => x.id !== id); }, true); renderWk(); }
+    else if (a === 'delyes') { wkDel = null; edW(W => { const c = W.cap.find(x => x.id === id); if (c) clearBigFor(W, c); W.cap = W.cap.filter(x => x.id !== id); }, true); renderWk(); }
     else if (a === 'bigpick') wkPickOpen('big', +b.dataset.i);
     else if (a === 'firstpick') wkPickOpen('first', 0);
     else if (a === 'sel') { wkUnsel.has(id) ? wkUnsel.delete(id) : wkUnsel.add(id); renderWk(); }
@@ -1357,16 +1358,16 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('wkPk').hidden) wkPickClose(); });
   $('wkPkClr').onclick = () => {
     if (!wkP) return;
-    if (wkP.mode === 'big') edW(W => { W.big[wkP.i].t = ''; W.big[wkP.i].tid = ''; }, true); else edW(W => { W.mon.a = ''; W.mon.tid = ''; }, true);
+    if (wkP.mode === 'big') edW(W => { W.big[wkP.i].t = ''; W.big[wkP.i].tid = ''; W.big[wkP.i].cid = ''; }, true); else edW(W => { W.mon.a = ''; W.mon.tid = ''; }, true);
     wkPickClose(); renderWk();
   };
   $('wkPkL').onclick = e => {
     const b = e.target.closest('button.pki'); if (!b || b.disabled || !wkP) return;
-    const v = b.dataset.v, id = v.slice(2), W = getW(); let t = '', tid = '';
-    if (v[0] === 'c') { const c = W.cap.find(x => x.id === id); if (!c) return; t = c.t; }
+    const v = b.dataset.v, id = v.slice(2), W = getW(); let t = '', tid = '', cid = '';
+    if (v[0] === 'c') { const c = W.cap.find(x => x.id === id); if (!c) return; t = c.t; cid = c.id; }
     else if (v[0] === 't') { const k = state.tasks.find(x => x.id === id); if (!k) return; t = k.title; tid = k.id; }
     else { const g = W.big[+id]; if (!g) return; const k = g.tid ? state.tasks.find(x => x.id === g.tid) : null; t = k ? k.title : g.t; tid = g.tid || ''; }
-    if (wkP.mode === 'big') edW(w => { w.big[wkP.i].t = t; w.big[wkP.i].tid = tid; }, true); else edW(w => { w.mon.a = t; w.mon.tid = tid; }, true);
+    if (wkP.mode === 'big') edW(w => { w.big[wkP.i].t = t; w.big[wkP.i].tid = tid; w.big[wkP.i].cid = cid; }, true); else edW(w => { w.mon.a = t; w.mon.tid = tid; }, true);
     wkPickClose(); renderWk();
   };
   // fereastra „Task nou”: creează un task obișnuit în planul fișei, fără interval orar
