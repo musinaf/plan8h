@@ -234,6 +234,11 @@
   .wk .slot .st { font-size:12px; white-space:nowrap; }
   .wk .slot .st.ok { color:#27500A; font-weight:600; }
   .wk button.pick { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:0 10px; border:1px solid #cfd2d6; border-radius:10px; background:var(--bg); color:var(--txt); font-size:14px; font-weight:400; text-align:left; }
+  .wk button.etx { flex:1; min-width:0; height:auto; min-height:30px; padding:0; background:transparent; color:var(--txt); border:0; border-radius:0; text-align:left; font-size:14px; font-weight:400; overflow-wrap:anywhere; text-decoration:underline dotted; text-underline-offset:3px; }
+  .wk .edr { background:var(--bg); border:1px solid #0C447C; border-radius:10px; padding:8px 10px; margin:4px 0; }
+  .wk .edr input { width:100%; }
+  .wk .edr .ac2 { display:flex; gap:8px; margin-top:8px; }
+  .wk .edr .ac2 button { flex:1; height:38px; padding:0; font-size:14px; }
   .wk .conf { background:#FCEBEB; border:1px solid #E24B4A; border-radius:10px; padding:8px 10px; margin:4px 0; color:#501313; }
   .wk .conf .q { font-size:14px; margin-bottom:8px; overflow-wrap:anywhere; }
   .wk .conf .ac2 { display:flex; gap:8px; }
@@ -1183,8 +1188,8 @@
   const dm = d => `${d.getDate()}.${d.getMonth() + 1}`;
   let wkRef = monOf(new Date());
   const wkClosed = new Set();
-  let wkDel = null, wkMoved = null, wkDay = '', wkP = null; const wkUnsel = new Set();
-  const wkReset = () => { wkDel = null; wkMoved = null; wkDay = ''; wkUnsel.clear(); };
+  let wkEd = null, wkEdV = '', wkDel = null, wkMoved = null, wkDay = '', wkP = null; const wkUnsel = new Set();
+  const wkReset = () => { wkEd = null; wkDel = null; wkMoved = null; wkDay = ''; wkUnsel.clear(); };
   const wkKey = () => ymd(wkRef) + '|' + curPlan;
   const blankW = () => ({ cap: [], big: [0, 1, 2].map(() => ({ t: '', tid: '', c: [] })), av: '', fx: '', rs: '', mon: { a: '', tid: '', pre: '', mind: '' } });
   const getW = () => state.weeks[wkKey()] || blankW();
@@ -1242,7 +1247,7 @@
     const tg = (id, k) => `<button type="button" class="tg ${k}" data-a="tag" data-id="${id}" aria-label="Schimbă eticheta">${TAGN[k]}</button>`;
     // 1
     let s1 = `<div class="hint">„Ce mi-e frică să nu uit?” Nu organiza încă.</div><div class="row2"><input type="text" id="wkCapIn" placeholder="Scrie ceva și apasă Enter…" autocomplete="off"><button type="button" class="stp" id="wkCapAdd" aria-label="Adaugă element" data-a="cap">${SVGP}</button></div>`;
-    s1 += W.cap.length ? W.cap.map(c => wkDel === c.id ? `<div class="conf"><div class="q">Ștergi „${escW(c.t)}”?</div><div class="ac2"><button type="button" class="dng" data-a="delyes" data-id="${c.id}">Da, șterge</button><button type="button" class="sec" data-a="delno">Nu</button></div></div>` : `<div class="wki"><span class="wkt">${escW(c.t)}</span>${tg(c.id, c.k)}<button type="button" class="xb" data-a="del" data-id="${c.id}" aria-label="Șterge elementul">×</button></div>`).join('') : '';
+    s1 += W.cap.length ? W.cap.map(c => wkEd === c.id ? `<div class="edr"><input type="text" id="wkEdIn" value="${escW(wkEdV)}" maxlength="200" autocomplete="off" aria-label="Denumire"><div class="ac2"><button type="button" data-a="edsave" data-id="${c.id}">Salvează</button><button type="button" class="sec" data-a="edno">Anulează</button></div></div>` : wkDel === c.id ? `<div class="conf"><div class="q">Ștergi „${escW(c.t)}”?</div><div class="ac2"><button type="button" class="dng" data-a="delyes" data-id="${c.id}">Da, șterge</button><button type="button" class="sec" data-a="delno">Nu</button></div></div>` : `<div class="wki"><button type="button" class="etx" data-a="edit" data-id="${c.id}" aria-label="Editează denumirea">${escW(c.t)}</button>${tg(c.id, c.k)}<button type="button" class="xb" data-a="del" data-id="${c.id}" aria-label="Șterge elementul">×</button></div>`).join('') : '';
     // 2
     let s2 = `<div class="hint">Atingi eticheta unui element ca să o schimbi (DO → SCHEDULE → WAIT → LATER). La DO și SCHEDULE poți crea direct un task, cu „→ Zi”.</div>`;
     for (const k of ['DO', 'SC', 'WA', 'LA', '']) {
@@ -1284,11 +1289,12 @@
   $('wkPrev').onclick = () => { flushW(); wkReset(); wkRef = addD(wkRef, -7); renderWk(); $('wkSheet').scrollTop = 0; };
   $('wkNext').onclick = () => { flushW(); wkReset(); wkRef = addD(wkRef, 7); renderWk(); $('wkSheet').scrollTop = 0; };
   $('wkBody').addEventListener('input', e => {
+    if (e.target.id === 'wkEdIn') { wkEdV = e.target.value; return; }
     const el = e.target, p = el.dataset && el.dataset.p; if (!p) return;
     edW(W => { setPath(W, p, el.value); });
     if (p === 'av' || p === 'fx' || p === 'rs') $('wkReal').textContent = realTxt(getW());
   });
-  $('wkBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'wkCapIn') { e.preventDefault(); wkAddCap(); } });
+  $('wkBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'wkCapIn') { e.preventDefault(); wkAddCap(); } else if (e.target.id === 'wkEdIn') { if (e.key === 'Enter') { e.preventDefault(); wkEdSave(wkEd); } else if (e.key === 'Escape') { wkEd = null; renderWk(); } } });
   function wkAddCap() {
     const inp = $('wkCapIn'), t = inp.value.trim(); if (!t) { inp.focus(); return; }
     edW(W => { let id = uid(); while (W.cap.some(c => c.id === id)) id = uid(); W.cap.push({ id, t, k: '', tid: '', day: '' }); }, true);
@@ -1300,6 +1306,9 @@
     if (a === 'tog') { const s = b.dataset.sec; wkClosed.has(s) ? wkClosed.delete(s) : wkClosed.add(s); renderWk(); }
     else if (a === 'cap') wkAddCap();
     else if (a === 'tag') { edW(W => { const c = W.cap.find(x => x.id === id); if (c) { const was = c.k; c.k = TAGS[(TAGS.indexOf(c.k || '') + 1) % TAGS.length]; if (was === 'DO' && c.k !== 'DO') clearBigFor(W, c); } }, true); renderWk(); }
+    else if (a === 'edit') { const c = getW().cap.find(x => x.id === id); if (c) { wkEd = id; wkEdV = c.t; wkDel = null; renderWk(); const n = $('wkEdIn'); if (n) { n.focus(); n.select(); } } }
+    else if (a === 'edno') { wkEd = null; renderWk(); }
+    else if (a === 'edsave') wkEdSave(id);
     else if (a === 'del') { wkDel = id; renderWk(); }
     else if (a === 'delno') { wkDel = null; renderWk(); }
     else if (a === 'delyes') { wkDel = null; edW(W => { const c = W.cap.find(x => x.id === id); if (c) clearBigFor(W, c); W.cap = W.cap.filter(x => x.id !== id); }, true); renderWk(); }
@@ -1313,6 +1322,12 @@
     else if (a === 'add') openWkTask(b.dataset.d, null);
     else if (a === 'open') { flushW(); openDetail(id); }
   });
+  function wkEdSave(id) {
+    const v = ($('wkEdIn') ? $('wkEdIn').value : wkEdV).trim();
+    if (!v) { if ($('wkEdIn')) $('wkEdIn').focus(); return; }
+    edW(W => { const c = W.cap.find(x => x.id === id); if (!c) return; const old = c.t; if (old !== v) for (const g of W.big) if (g.cid === id || (!g.cid && !g.tid && g.t === old)) { g.t = v; g.cid = id; } c.t = v; }, true);
+    wkEd = null; renderWk();
+  }
   function wkMove() {
     const nw = ymd(addD(wkRef, 7)), day = wkDay && wkDay >= nw && wkDay <= ymd(addD(wkRef, 13)) ? wkDay : nw;
     const ids = weekTasks().filter(t => !t.done && !wkUnsel.has(t.id)); if (!ids.length) return;
