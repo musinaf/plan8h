@@ -173,6 +173,74 @@
   #repPv.bad { color:#A32D2D; }
   #repBox .ac { display:flex; gap:8px; margin-top:12px; }
   #repBox .ac button { flex:1; height:42px; padding:0; }
+  #wkSheet { position:fixed; inset:0; background:var(--bg); overflow-y:auto; z-index:10; }
+  #wkSheet[hidden] { display:none; }
+  #wkTitle { font-size:18px; font-weight:700; white-space:nowrap; color:var(--txt); flex:1; text-align:center; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  #wkStripe { height:4px; border-radius:2px; margin:-2px 4px 12px; }
+  @media (max-width:380px) { #wkTitle { font-size:16px; } }
+  .wkh { display:flex; justify-content:space-between; align-items:center; width:100%; padding:0; background:transparent; color:var(--txt); border:0; border-radius:0; font-size:15px; font-weight:600; text-align:left; min-height:30px; }
+  .wkh .sm, .wk .sm { font-size:12px; font-weight:400; color:var(--txt); }
+  .wkh .num { display:inline-flex; width:22px; height:22px; border-radius:50%; background:#0C447C; color:#fff; font-size:12px; align-items:center; justify-content:center; margin-right:8px; }
+  .wkb { margin-top:8px; }
+  .wkb[hidden] { display:none; }
+  .wk .hint { font-size:12px; color:var(--txt); margin:2px 0 8px; }
+  .wk .row2 { display:flex; gap:8px; align-items:center; }
+  .wk .row2 input { flex:1; min-width:0; }
+  .wki { display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid var(--line); font-size:14px; }
+  .wki:first-child { border-top:0; }
+  .wki .wkt { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .wk button.tg { min-width:62px; height:30px; padding:0 8px; font-size:11px; font-weight:700; border-radius:7px; border:1px solid transparent; color:#111; background:#E5E7EB; }
+  .wk button.tg.DO { background:#F7C1C1; color:#501313; } .wk button.tg.SC { background:#B5D4F4; color:#042C53; }
+  .wk button.tg.WA { background:#FAC775; color:#412402; } .wk button.tg.LA { background:#D3D1C7; color:#2C2C2A; }
+  .wk button.xb { width:30px; height:30px; padding:0; font-size:18px; line-height:1; background:transparent; color:var(--txt); border:1px solid var(--line); border-radius:7px; }
+  .wk button.go { height:30px; padding:0 8px; font-size:12px; font-weight:600; border-radius:7px; background:#E6F1FB; color:#0C447C; border:1px solid #85B7EB; white-space:nowrap; }
+  .wk .okd { font-size:12px; font-weight:600; color:#27500A; white-space:nowrap; }
+  .wk .gh { font-size:13px; font-weight:600; margin-top:10px; }
+  .wk .big { border-top:1px solid var(--line); padding:8px 0; }
+  .wk .big:first-of-type { border-top:0; }
+  .wk .big select { width:100%; margin-top:6px; }
+  .wk .chips { display:flex; gap:5px; flex-wrap:wrap; margin-top:6px; }
+  .wk button.chip2 { height:30px; padding:0 9px; font-size:12px; border-radius:7px; background:var(--bg); color:#111; border:1.5px solid #cfd2d6; }
+  .wk button.chip2.on { background:#EAF3DE; border-color:#3B6D11; color:#173404; font-weight:700; }
+  .wk .dayh { display:flex; justify-content:space-between; align-items:baseline; font-size:14px; font-weight:600; margin-top:10px; }
+  .wk .dayb { border-radius:8px; padding:6px 8px; margin-top:4px; background:var(--zc,#B5D4F4); color:#042C53; }
+  .wk .dayb.pp { color:#173404; }
+  .wk .dayb.past { filter:saturate(.55); }
+  .wk button.tr { display:flex; align-items:center; gap:6px; width:100%; padding:3px 0; background:transparent; color:inherit; border:0; border-radius:0; text-align:left; font-size:13px; }
+  .wk button.tr .tt { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .wk .cd { width:10px; height:10px; border-radius:50%; flex:none; border:1px solid #2C2C2A; }
+  .wk button.addt { width:100%; margin-top:4px; height:32px; padding:0; font-size:12px; background:transparent; color:inherit; border:1px dashed currentColor; border-radius:8px; }
+  .wk .nums { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .wk .nums label, .wk .fl label { display:block; font-size:12px; color:var(--txt); margin-bottom:3px; }
+  .wk .real { margin-top:8px; font-size:13px; }
+  .wk .fl { margin-top:8px; }
+  .wk .kcd { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:10px; }
+  .wk .kcd label { display:block; font-size:12px; font-weight:700; color:#111; margin-bottom:3px; }
+  .wk .kcd textarea { min-height:70px; color:#111; }
+  .wk .kcd .k textarea { background:#EAF3DE; } .wk .kcd .c textarea { background:#FAEEDA; } .wk .kcd .x textarea { background:#FCEBEB; }
+  .wk textarea.rv { min-height:60px; }
+  .wk .wsum { background:var(--bg); border-radius:10px; padding:10px; margin-bottom:10px; font-size:13px; }
+  .wk .wsum .tl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:6px 0; }
+  .wk .wsum .tl div { background:var(--card); border-radius:8px; padding:6px; text-align:center; }
+  .wk .wsum .tl b { display:block; font-size:16px; }
+  .wk .wsum .tl span { font-size:11px; }
+  .wk .wsum ul { margin:4px 0 8px; padding-left:18px; }
+  .wk .wsum li { margin:1px 0; overflow-wrap:anywhere; }
+  .planmenu .sepl { height:6px; background:var(--bg); border-top:1px solid var(--line); }
+  .planmenu button.pm-new { background:#E6F1FB; color:#0C447C; }
+  .planmenu button.pm-new b, .planmenu button.pm-new small { color:#0C447C; }
+  #wkOv { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:50; display:flex; align-items:flex-start; justify-content:center; overflow-y:auto; padding:16px 12px; }
+  #wkOv[hidden] { display:none; }
+  #wkBox { background:var(--card); border-radius:14px; width:100%; max-width:420px; padding:14px; margin:auto 0; }
+  #wkBox h2 { font-size:17px; margin:0 0 8px; }
+  #wkBox .lb { font-size:12px; color:var(--txt); margin:10px 2px 4px; }
+  #wkBox .rw { display:flex; gap:8px; align-items:center; margin-top:8px; }
+  #wkBox .rw .v { flex:1; font-size:15px; font-weight:600; }
+  #wkBox .ac { display:flex; gap:8px; margin-top:12px; }
+  #wkBox .ac button { flex:1; height:42px; padding:0; }
+  #wkDays { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+  #wkDays button { height:44px; padding:0; font-size:12px; line-height:1.15; border-radius:10px; background:var(--bg); color:#111; border:1.5px solid #cfd2d6; }
+  #wkDays button.on { background:#B5D4F4; color:#042C53; border-color:#0C447C; font-weight:700; }
   button.stp { width:44px; height:40px; padding:0; display:flex; align-items:center; justify-content:center; border-radius:10px; background:var(--card); color:#111; border:1.5px solid #9ca3af; }
   .rmm { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:10px; }
   .rmm div { background:var(--bg); border-radius:10px; padding:6px 8px; }
@@ -304,6 +372,31 @@
   </main>
 </div>
 
+<div id="wkSheet" class="wk" hidden>
+  <main>
+    <div class="dh">
+      <button class="sec" id="wkBack" aria-label="Înapoi">‹</button>
+      <div id="wkTitle"></div>
+      <div style="width:40px"></div>
+    </div>
+    <div id="wkStripe"></div>
+    <div class="card"><div class="rnav"><button class="sec" id="wkPrev" aria-label="Săptămâna anterioară">‹</button><b id="wkLbl"></b><button class="sec" id="wkNext" aria-label="Săptămâna următoare">›</button></div></div>
+    <div id="wkBody"></div>
+  </main>
+</div>
+<div id="wkOv" hidden>
+  <div id="wkBox" role="dialog" aria-modal="true" aria-label="Task nou">
+    <h2 id="wkMH">Task nou</h2>
+    <div class="lb">Ziua</div><div id="wkDays"></div>
+    <div class="lb">Titlu</div><input type="text" id="wkT" placeholder="Titlu task" autocomplete="off">
+    <div class="lb">Prioritate</div>
+    <div class="catsel" id="wkCat" style="margin-top:0"><button type="button" data-c="u">Urgent</button><button type="button" data-c="i">Important</button><button type="button" data-c="o">Opțional</button></div>
+    <div class="rw"><div class="v" id="wkEstV"></div><button type="button" class="stp" id="wkEstM" aria-label="Mai puțin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" class="stp" id="wkEstP" aria-label="Mai mult"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="err" id="wkErr" style="margin-top:6px"></div>
+    <div class="ac"><button type="button" class="sec" id="wkCancel">Anulează</button><button type="button" id="wkGo">Adaugă</button></div>
+  </div>
+</div>
+
 <div id="detail" hidden>
   <main>
     <div class="dh">
@@ -399,6 +492,7 @@
     s.limitU = s.limitU || 0;
     s.limitHoursP = s.limitHoursP > 0 ? s.limitHoursP : s.limitHours;   // Personal Plan: prag propriu (inițial egal cu cel de la Work)
     s.limitUP = s.limitUP || 0;
+    s.weeks = (s.weeks && typeof s.weeks === 'object' && !Array.isArray(s.weeks)) ? s.weeks : {};   // fișele de planificare: cheie = luni|plan
     const now = Date.now();
     for (const t of s.tasks) {
       if (!t.u) t.u = now;
@@ -444,16 +538,22 @@
     return migrate({ tasks: [], limitHours: 8, limitHoursP: 8, notified: {} });
   }
   // `u` = ora ultimei modificări a taskului; se actualizează automat când conținutul se schimbă.
-  const snap = {};
+  const snap = {}, snapW = {};
   function resetSnap() {
     for (const k in snap) delete snap[k];
     for (const t of state.tasks) { const { u, ...r } = t; snap[t.id] = JSON.stringify(r); }
+    for (const k in snapW) delete snapW[k];
+    for (const k in state.weeks) { const { u, ...r } = state.weeks[k]; snapW[k] = JSON.stringify(r); }
   }
   function stamp() {
     const now = Date.now();
     for (const t of state.tasks) {
       const { u, ...r } = t, h = JSON.stringify(r);
       if (snap[t.id] !== h) { t.u = now; snap[t.id] = h; }
+    }
+    for (const k in state.weeks) {
+      const { u, ...r } = state.weeks[k], h = JSON.stringify(r);
+      if (snapW[k] !== h) { state.weeks[k].u = now; snapW[k] = h; }
     }
   }
   let loadWarned = false;
@@ -758,8 +858,8 @@
   }
   function openReport() { repRef = ymd(new Date()); renderReport(); $('report').hidden = false; $('report').scrollTop = 0; try { history.pushState({ r: 1 }, ''); } catch (e) {} }
   function closeReport() { $('report').hidden = true; }
-  function closeDetail() { $('detail').hidden = true; openId = null; render(); }
-  window.addEventListener('popstate', () => { if (!$('report').hidden) closeReport(); else if (!$('detail').hidden) closeDetail(); });
+  function closeDetail() { $('detail').hidden = true; openId = null; render(); if (!$('wkSheet').hidden) renderWk(); }
+  window.addEventListener('popstate', () => { if (!$('detail').hidden) closeDetail(); else if (!$('report').hidden) closeReport(); else if (!$('wkSheet').hidden) closeWk(); });
 
   function renderDetail(withSessions) {
     const t = cur(); if (!t) return;
@@ -1031,6 +1131,164 @@
     if ($('title').value.trim() === title) $('title').value = '';
     repClose(); save(); render(); checkThresholds(curDay);
   };
+  const SVGP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  // ---- pagina Planificare (fișa săptămânală, câte una pe plan) ----
+  const MONS = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const DLONG = ['Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă', 'Duminică'], DSH = ['L', 'Ma', 'Mi', 'J', 'V', 'S', 'D'];
+  const TAGS = ['', 'DO', 'SC', 'WA', 'LA'], TAGN = { '': 'Sortează', DO: 'DO', SC: 'SCHEDULE', WA: 'WAIT', LA: 'LATER' };
+  const escW = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const monOf = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+  const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const dm = d => `${d.getDate()}.${d.getMonth() + 1}`;
+  let wkRef = monOf(new Date());
+  const wkClosed = new Set();
+  const wkKey = () => ymd(wkRef) + '|' + curPlan;
+  const blankW = () => ({ cap: [], big: [0, 1, 2].map(() => ({ t: '', tid: '', c: [] })), av: '', fx: '', rs: '', mon: { a: '', b: '', c: '', d: '', e: '', f: '' }, rev: { a: '', b: '', c: '', d: '', k: '', h: '', x: '' } });
+  const getW = () => state.weeks[wkKey()] || blankW();
+  let wkTimer = null;
+  function flushW() { if (wkTimer) { clearTimeout(wkTimer); wkTimer = null; save(); } }
+  function edW(fn, now) {
+    const k = wkKey(); if (!state.weeks[k]) state.weeks[k] = blankW();
+    fn(state.weeks[k]);
+    if (now) { if (wkTimer) { clearTimeout(wkTimer); wkTimer = null; } save(); }
+    else { if (wkTimer) clearTimeout(wkTimer); wkTimer = setTimeout(() => { wkTimer = null; save(); }, 500); }
+  }
+  window.addEventListener('pagehide', flushW);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushW(); });
+  const weekDays = () => [0, 1, 2, 3, 4, 5, 6].map(i => addD(wkRef, i));
+  const weekTasks = () => { const a = ymd(wkRef), b = ymd(addD(wkRef, 6)); return state.tasks.filter(t => t.plan === curPlan && t.date >= a && t.date <= b); };
+  const CATC = { u: '#F7C1C1', i: '#FAC775', o: '#C0DD97' };
+  const secBox = (id, n, title, mins, body) => `<div class="card"><button type="button" class="wkh" data-a="tog" data-sec="${id}" aria-expanded="${!wkClosed.has(id)}"><span><span class="num">${n}</span>${title}</span><span class="sm">${mins} ${wkClosed.has(id) ? '▸' : '▾'}</span></button><div class="wkb" ${wkClosed.has(id) ? 'hidden' : ''}>${body}</div></div>`;
+  const taRow = (lab, path, v, ph) => `<div class="fl"><label>${lab}</label><input type="text" data-p="${path}" value="${escW(v)}" placeholder="${ph || ''}" autocomplete="off"></div>`;
+  const taArea = (lab, path, v) => `<div class="fl"><label>${lab}</label><textarea class="rv" data-p="${path}">${escW(v)}</textarea></div>`;
+  const numVal = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+  const realTxt = W => { const a = numVal(W.av), f = numVal(W.fx) || 0, r = numVal(W.rs) || 0; return a == null ? '–' : rdec(Math.round((a - f - r) * 10) / 10, 1).replace(',0', '') + ' h'; };
+  function weekSummary() {
+    const a = ymd(wkRef), b = ymd(addD(wkRef, 6)), s = repStats(a, b);
+    if (!s.n) return '<div class="wsum">Rezumat din aplicație: niciun task planificat inițial în această săptămână.</div>';
+    const ts = state.tasks.filter(t => t.plan === curPlan && t.orig >= a && t.orig <= b);
+    const done = ts.filter(t => t.done), open = ts.filter(t => !t.done);
+    const li = (arr, f) => arr.length ? '<ul>' + arr.slice(0, 8).map(f).join('') + (arr.length > 8 ? `<li>și încă ${arr.length - 8}</li>` : '') + '</ul>' : '<div>–</div>';
+    let pl = 0, wk = 0; for (const d of weekDays()) { pl += plannedMin(ymd(d)); wk += workedMin(ymd(d)); }
+    return `<div class="wsum"><b>Rezumat din aplicație</b>
+      <div class="tl"><div><b>${s.doneN}/${s.n}</b><span>terminate</span></div><div><b>${Math.round(s.samePct)}%</b><span>în ziua lor</span></div><div><b>${s.ratio == null ? '–' : rdec(s.ratio, 2) + '×'}</b><span>consumat / estimat</span></div></div>
+      <div>Planificat ${fmtMin(pl)} · lucrat ${fmtMin(wk)} · amânate ${Math.round(s.movedPct)}%</div>
+      <div class="gh">Terminate (${done.length})</div>${li(done, t => `<li>${escW(t.title)}</li>`)}
+      <div class="gh">Rămase neterminate (${open.length})</div>${li(open, t => `<li>${escW(t.title)}${t.moves.length ? ' · mutat ' + t.moves.length + '×' : ''}</li>`)}
+      <div class="gh">Au durat mai mult decât estimat</div>${li(s.over, o => `<li>${escW(o.t.title)} · +${fmtMin(o.diff)}</li>`)}</div>`;
+  }
+  function renderWk() {
+    const P = PLANS.find(x => x.k === curPlan), W = getW(), a = wkRef, b = addD(a, 6), today = ymd(new Date());
+    $('wkTitle').textContent = 'Planificare · ' + P.name.replace(' Plan', ''); $('wkStripe').style.background = P.color;
+    $('wkLbl').textContent = `${a.getDate()} ${MONS[a.getMonth()]} – ${b.getDate()} ${MONS[b.getMonth()]} ${b.getFullYear()}`;
+    const tg = (id, k) => `<button type="button" class="tg ${k}" data-a="tag" data-id="${id}" aria-label="Schimbă eticheta">${TAGN[k]}</button>`;
+    // 1
+    let s1 = `<div class="hint">„Ce mi-e frică să nu uit?” Nu organiza încă.</div><div class="row2"><input type="text" id="wkCapIn" placeholder="Scrie ceva și apasă Enter…" autocomplete="off"><button type="button" class="stp" id="wkCapAdd" aria-label="Adaugă element" data-a="cap">${SVGP}</button></div>`;
+    s1 += W.cap.length ? W.cap.map(c => `<div class="wki"><span class="wkt">${escW(c.t)}</span>${tg(c.id, c.k)}<button type="button" class="xb" data-a="del" data-id="${c.id}" aria-label="Șterge elementul">×</button></div>`).join('') : '';
+    // 2
+    let s2 = `<div class="hint">Atingi eticheta unui element ca să o schimbi (DO → SCHEDULE → WAIT → LATER). La DO și SCHEDULE poți crea direct un task, cu „→ Zi”.</div>`;
+    for (const k of ['DO', 'SC', 'WA', 'LA', '']) {
+      const g = W.cap.filter(c => (c.k || '') === k); if (!g.length) continue;
+      s2 += `<div class="gh">${k ? TAGN[k] : 'Nesortate'} · ${g.length}</div>` + g.map(c => `<div class="wki"><span class="wkt">${escW(c.t)}</span>${c.tid ? `<span class="okd">✓ ${escW(c.day ? dm(new Date(c.day + 'T12:00:00')) : '')}</span>` : (k === 'DO' || k === 'SC') ? `<button type="button" class="go" data-a="toDay" data-id="${c.id}">→ Zi</button>` : ''}${tg(c.id, c.k)}</div>`).join('');
+    }
+    if (!W.cap.length) s2 += '<div class="hint">Nimic de sortat încă. Adaugă elemente la pasul 1.</div>';
+    // 3
+    const wt = weekTasks(), doItems = W.cap.filter(c => c.k === 'DO' && !c.tid);
+    const s3 = W.big.map((g, i) => {
+      const tk = g.tid ? state.tasks.find(t => t.id === g.tid) : null;
+      const opts = `<option value="">Alege din DO sau din task-uri…</option>` + (doItems.length ? `<optgroup label="Elemente DO">${doItems.map(c => `<option value="c:${c.id}">${escW(c.t)}</option>`).join('')}</optgroup>` : '') + (wt.length ? `<optgroup label="Task-uri din săptămână">${wt.map(t => `<option value="t:${t.id}">${escW(t.title)}${t.done ? ' (gata)' : ''}</option>`).join('')}</optgroup>` : '');
+      return `<div class="big"><div class="row2"><b>${['①', '②', '③'][i]}</b><input type="text" data-p="big.${i}.t" value="${escW(g.t)}" placeholder="Rezultat pentru săptămână…" autocomplete="off"></div><select class="bgs" data-i="${i}" aria-label="Alege pentru Big ${i + 1}">${opts}</select>
+        <div class="chips">${[['I', 'Impact'], ['O', 'Obiectiv'], ['U', 'Urgent'], ['P', 'Pârghie']].map(([c, n]) => `<button type="button" class="chip2 ${g.c.includes(c) ? 'on' : ''}" data-a="chip" data-i="${i}" data-c="${c}">${n}</button>`).join('')}</div>
+        ${tk ? `<div class="hint" style="margin:6px 0 0">Task: ${tk.done ? '<b style="color:#27500A">gata ✓</b>' : 'deschis'} · ${escW(tk.date)}</div>` : ''}</div>`;
+    }).join('');
+    // 4
+    let s4 = `<div class="hint">Task-urile reale ale planului, pe zile. Fără ore: doar ziua și durata estimată.</div>`;
+    weekDays().forEach((d, i) => {
+      const k = ymd(d), ts = dayTasks(k).sort((x, y) => (x.done - y.done) || (x.created - y.created)), pm = plannedMin(k);
+      s4 += `<div class="dayh"><span>${DLONG[i]} ${dm(d)}</span><span class="sm">${pm ? fmtMin(pm) : '–'}</span></div><div class="dayb ${curPlan === 'p' ? 'pp' : ''} ${k < today ? 'past' : ''}" style="--zc:${P.color}">` +
+        ts.map(t => `<button type="button" class="tr" data-a="open" data-id="${t.id}"><span class="cd" style="background:${CATC[t.cat]}"></span><span class="tt">${t.done ? '✓ ' : ''}${escW(t.title)}</span><span class="sm" style="color:inherit">${t.estMin ? fmtMin(t.estMin) : ''}</span></button>`).join('') +
+        `<button type="button" class="addt" data-a="add" data-d="${k}">+ Task</button></div>`;
+    });
+    s4 += `<div class="gh" style="margin-top:14px">Timp real de lucru (ore)</div><div class="nums"><div><label>Disponibil</label><input type="text" inputmode="decimal" data-p="av" value="${escW(W.av)}" placeholder="40"></div><div><label>− Obligații</label><input type="text" inputmode="decimal" data-p="fx" value="${escW(W.fx)}" placeholder="12"></div><div><label>− Rezervă</label><input type="text" inputmode="decimal" data-p="rs" value="${escW(W.rs)}" placeholder="6"></div></div><div class="real">Timp real de lucru: <b id="wkReal">${realTxt(W)}</b></div>`;
+    // 5
+    const s5 = taRow('Prima sarcină', 'mon.a', W.mon.a) + taRow('Ora de start', 'mon.b', W.mon.b, 'HH:MM') + taRow('De pregătit diseară', 'mon.c', W.mon.c) + taRow('Ce scot din săptămână', 'mon.d', W.mon.d) + taRow('Ce m-ar putea încurca', 'mon.e', W.mon.e) + taRow('Ce pot termina devreme', 'mon.f', W.mon.f);
+    // review
+    const s6 = weekSummary() + taArea('Ce am terminat?', 'rev.a', W.rev.a) + taArea('Ce a rămas neterminat?', 'rev.b', W.rev.b) + taArea('Ce a durat mai mult decât credeam?', 'rev.c', W.rev.c) + taArea('Ce duc în săptămâna următoare?', 'rev.d', W.rev.d) +
+      `<div class="kcd"><div class="k"><label>KEEP</label><textarea data-p="rev.k" placeholder="Ce a mers"></textarea></div><div class="c"><label>CHANGE</label><textarea data-p="rev.h" placeholder="De schimbat"></textarea></div><div class="x"><label>DELETE</label><textarea data-p="rev.x" placeholder="De scos"></textarea></div></div>`;
+    const keep = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.p : null;
+    $('wkBody').innerHTML = secBox('s1', 1, 'Golește-ți capul', '2 min', s1) + secBox('s2', 2, 'Sortează lista', '3 min', s2) + secBox('s3', 3, 'Alege Big 3', '4 min', s3) + secBox('s4', 4, 'Task-uri pe zile', '3 min', s4) + secBox('s5', 5, 'Pregătește lunea', '3 min', s5) + secBox('s6', 6, 'Review de vineri / duminică', 'la final', s6);
+    // valorile din textarea KEEP/CHANGE/DELETE se pun prin DOM (conțin text liber)
+    for (const el of $('wkBody').querySelectorAll('textarea[data-p^="rev.k"],textarea[data-p^="rev.h"],textarea[data-p^="rev.x"]')) el.value = getPath(W, el.dataset.p) || '';
+    if (keep) { const el = $('wkBody').querySelector(`[data-p="${keep}"]`); if (el) el.focus(); }
+  }
+  const getPath = (o, p) => p.split('.').reduce((x, k) => (x == null ? x : x[k]), o);
+  const setPath = (o, p, v) => { const ks = p.split('.'), last = ks.pop(); const t = ks.reduce((x, k) => x[k], o); t[last] = v; };
+  const renderWkSafe = () => { const ae = document.activeElement; if (ae && $('wkBody').contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; renderWk(); };
+  function openWk() { wkRef = monOf(new Date()); renderWk(); $('wkSheet').hidden = false; $('wkSheet').scrollTop = 0; try { history.pushState({ w: 1 }, ''); } catch (e) {} }
+  function closeWk() { flushW(); $('wkSheet').hidden = true; }
+  $('wkBack').onclick = () => { closeWk(); try { if (history.state && history.state.w) history.back(); } catch (e) {} };
+  $('wkPrev').onclick = () => { flushW(); wkRef = addD(wkRef, -7); renderWk(); $('wkSheet').scrollTop = 0; };
+  $('wkNext').onclick = () => { flushW(); wkRef = addD(wkRef, 7); renderWk(); $('wkSheet').scrollTop = 0; };
+  $('wkBody').addEventListener('input', e => {
+    const el = e.target, p = el.dataset && el.dataset.p; if (!p) return;
+    edW(W => { setPath(W, p, el.value); if (/^big\.\d\.t$/.test(p)) setPath(W, p.replace(/\.t$/, '.tid'), ''); });
+    if (p === 'av' || p === 'fx' || p === 'rs') $('wkReal').textContent = realTxt(getW());
+  });
+  $('wkBody').addEventListener('change', e => {
+    const el = e.target; if (!el.classList.contains('bgs')) return;
+    const i = +el.dataset.i, v = el.value; if (!v) return;
+    const W = getW(), id = v.slice(2);
+    if (v[0] === 'c') { const c = W.cap.find(x => x.id === id); if (c) edW(w => { w.big[i].t = c.t; w.big[i].tid = ''; }, true); }
+    else { const t = state.tasks.find(x => x.id === id); if (t) edW(w => { w.big[i].t = t.title; w.big[i].tid = t.id; }, true); }
+    renderWk();
+  });
+  $('wkBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'wkCapIn') { e.preventDefault(); wkAddCap(); } });
+  function wkAddCap() {
+    const inp = $('wkCapIn'), t = inp.value.trim(); if (!t) { inp.focus(); return; }
+    edW(W => { let id = uid(); while (W.cap.some(c => c.id === id)) id = uid(); W.cap.push({ id, t, k: '', tid: '', day: '' }); }, true);
+    renderWk(); const n = $('wkCapIn'); if (n) n.focus();
+  }
+  $('wkBody').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !$('wkBody').contains(b)) return;
+    const a = b.dataset.a, id = b.dataset.id;
+    if (a === 'tog') { const s = b.dataset.sec; wkClosed.has(s) ? wkClosed.delete(s) : wkClosed.add(s); renderWk(); }
+    else if (a === 'cap') wkAddCap();
+    else if (a === 'tag') { edW(W => { const c = W.cap.find(x => x.id === id); if (c) c.k = TAGS[(TAGS.indexOf(c.k || '') + 1) % TAGS.length]; }, true); renderWk(); }
+    else if (a === 'del') { edW(W => { W.cap = W.cap.filter(x => x.id !== id); }, true); renderWk(); }
+    else if (a === 'chip') { const i = +b.dataset.i, c = b.dataset.c; edW(W => { const g = W.big[i]; g.c = g.c.includes(c) ? g.c.filter(x => x !== c) : [...g.c, c]; }, true); renderWk(); }
+    else if (a === 'toDay') { const c = getW().cap.find(x => x.id === id); if (c) openWkTask('', c); }
+    else if (a === 'add') openWkTask(b.dataset.d, null);
+    else if (a === 'open') { flushW(); openDetail(id); }
+  });
+  // fereastra „Task nou”: creează un task obișnuit în planul fișei, fără interval orar
+  let wkM = { day: '', cat: 'i', est: 30, cap: null };
+  function wkMShow() {
+    $('wkEstV').textContent = 'Durată: ' + fmtEstStep(wkM.est);
+    for (const x of document.querySelectorAll('#wkCat button')) x.classList.toggle('on', x.dataset.c === wkM.cat);
+    $('wkDays').innerHTML = weekDays().map((d, i) => { const k = ymd(d); return `<button type="button" data-d="${k}" class="${k === wkM.day ? 'on' : ''}">${DSH[i]}<br>${d.getDate()}</button>`; }).join('');
+  }
+  function openWkTask(day, cap) {
+    wkM = { day, cat: 'i', est: 30, cap: cap ? cap.id : null };
+    $('wkT').value = cap ? cap.t : ''; $('wkErr').textContent = '';
+    $('wkMH').textContent = 'Task nou · ' + PLANS.find(x => x.k === curPlan).name;
+    wkMShow(); $('wkOv').hidden = false; if (!cap) $('wkT').focus();
+  }
+  const closeWkTask = () => { $('wkOv').hidden = true; };
+  $('wkCancel').onclick = closeWkTask;
+  $('wkOv').onclick = e => { if (e.target === $('wkOv')) closeWkTask(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('wkOv').hidden) closeWkTask(); });
+  $('wkEstM').onclick = () => { wkM.est = Math.max(30, wkM.est - 30); wkMShow(); };
+  $('wkEstP').onclick = () => { wkM.est = Math.min(720, wkM.est + 30); wkMShow(); };
+  $('wkCat').onclick = e => { const b = e.target.closest('button'); if (b) { wkM.cat = b.dataset.c; wkMShow(); } };
+  $('wkDays').onclick = e => { const b = e.target.closest('button'); if (b) { wkM.day = b.dataset.d; $('wkErr').textContent = ''; wkMShow(); } };
+  $('wkGo').onclick = () => {
+    const title = $('wkT').value.trim();
+    if (!title) { $('wkErr').textContent = 'Scrie un titlu.'; $('wkT').focus(); return; }
+    if (!wkM.day) { $('wkErr').textContent = 'Alege ziua.'; return; }
+    const t = newTask(title, wkM.est, wkM.day, null, wkM.cat, curPlan); state.tasks.push(t);
+    if (wkM.cap) edW(W => { const c = W.cap.find(x => x.id === wkM.cap); if (c) { c.tid = t.id; c.day = wkM.day; } }, true); else save();
+    closeWkTask(); render(); renderWk(); checkThresholds(wkM.day);
+  };
   const showEst = () => { $('estV').textContent = fmtEstStep(newEst);  };
   const fmtEstStep = m => { const hh = Math.floor(m / 60), mm = m % 60; return (hh ? hh + 'h' : '') + (hh && mm ? ' ' : '') + (mm ? mm + 'm' : ''); };
   $('estMinus').onclick = () => { newEst = Math.max(30, newEst - 30); showEst(); };
@@ -1055,6 +1313,7 @@
       b.innerHTML = `<span class="dot" style="background:${p.color}"></span><span><b>${p.name}</b><small>${ts.length ? ts.length + (ts.length === 1 ? ' task' : ' taskuri') + ' azi · ' + open + ' nefinalizate' : 'niciun task azi'}</small></span>${p.k === curPlan ? '<span class="ck">✓</span>' : ''}`;
       planMenu.appendChild(b);
     }
+    planMenu.insertAdjacentHTML('beforeend', '<div class="sepl"></div><button type="button" data-a="plan" class="pm-new"><span style="flex:none;display:flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span><span><b>Planificare</b><small>fișa săptămânii · ' + PLANS.find(x => x.k === curPlan).name + '</small></span></button>');
     const h1 = document.querySelector('h1'); planMenu.style.top = (h1.offsetTop + h1.offsetHeight + 2) + 'px';
     planMenu.hidden = false; $('planBtn').setAttribute('aria-expanded', 'true');
   }
@@ -1062,6 +1321,7 @@
   $('planBtn').onclick = e => { e.stopPropagation(); closeIndMenu(); planMenu.hidden ? openPlanMenu() : closePlanMenu(); };
   planMenu.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.a === 'plan') { closePlanMenu(); openWk(); return; }
     curPlan = b.dataset.p; try { localStorage.setItem('plan8h.plan', curPlan); } catch (er) {}
     filter = 'all'; closePlanMenu(); renderPlanUI(); render();
   };
@@ -1172,11 +1432,11 @@
   const stable = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
   const NKEYS = ['planned', 'worked', 'leftover', 'planned_p', 'worked_p', 'leftover_p'];
   const cleanNotified = n => { const o = {}; for (const d in (n || {})) if (n[d] && NKEYS.some(k => n[d][k])) o[d] = n[d]; return o; };
-  const canon = d => stable({ tasks: [...d.tasks].sort((a, b) => a.id < b.id ? -1 : 1), deleted: d.deleted, limitHours: d.limitHours, limitU: d.limitU || 0, limitHoursP: d.limitHoursP, limitUP: d.limitUP || 0, notified: cleanNotified(d.notified) });
-  const localDoc = () => ({ tasks: state.tasks, deleted: state.deleted, limitHours: state.limitHours, limitU: state.limitU, limitHoursP: state.limitHoursP, limitUP: state.limitUP, notified: state.notified });
+  const canon = d => stable({ tasks: [...d.tasks].sort((a, b) => a.id < b.id ? -1 : 1), deleted: d.deleted, limitHours: d.limitHours, limitU: d.limitU || 0, limitHoursP: d.limitHoursP, limitUP: d.limitUP || 0, weeks: d.weeks || {}, notified: cleanNotified(d.notified) });
+  const localDoc = () => ({ tasks: state.tasks, deleted: state.deleted, limitHours: state.limitHours, limitU: state.limitU, limitHoursP: state.limitHoursP, limitUP: state.limitUP, weeks: state.weeks, notified: state.notified });
   function normRemote(d) {
-    const s = migrate({ tasks: Array.isArray(d.tasks) ? d.tasks : [], limitHours: d.limitHours, limitHoursP: d.limitHoursP, notified: d.notified || {} });
-    return { tasks: s.tasks, deleted: d.deleted || {}, limitHours: s.limitHours, limitU: d.limitU || 0, limitHoursP: s.limitHoursP, limitUP: d.limitUP || 0, notified: s.notified };
+    const s = migrate({ tasks: Array.isArray(d.tasks) ? d.tasks : [], limitHours: d.limitHours, limitHoursP: d.limitHoursP, weeks: d.weeks, notified: d.notified || {} });
+    return { tasks: s.tasks, deleted: d.deleted || {}, limitHours: s.limitHours, limitU: d.limitU || 0, limitHoursP: s.limitHoursP, limitUP: d.limitUP || 0, weeks: s.weeks, notified: s.notified };
   }
   const cmod = c => Math.max(c.ts || 0, c.ed || 0, c.del || 0);
   // Intervalele din ambele versiuni se păstrează (după id); cele șterse pe oricare dispozitiv rămân șterse; la același id câștigă versiunea taskului mai nou.
@@ -1198,6 +1458,11 @@
     return Object.values(m).filter(c => !(c.del && c.del < cut)).sort((x, y) => x.ts - y.ts || (x.id < y.id ? -1 : 1));
   }
   // Pe fiecare task rămâne versiunea cu `u` mai mare (comentariile se unesc); ștergerile se propagă; notificările deja trimise se unesc.
+  const mergeWeeks = (a, b) => {   // pe fiecare fișă rămâne versiunea mai nouă
+    const o = {}, A = a || {}, B = b || {};
+    for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) { const x = A[k], y = B[k]; o[k] = !x ? y : !y ? x : ((x.u || 0) >= (y.u || 0) ? x : y); }
+    return o;
+  };
   function merge(L, R) {
     const del = { ...R.deleted };
     for (const k in L.deleted) del[k] = Math.max(del[k] || 0, L.deleted[k]);
@@ -1223,7 +1488,7 @@
       }
     }
     tasks.sort((a, b) => a.id < b.id ? -1 : 1);       // aceeași ordine pe toate dispozitivele (id-ul începe cu ora creării)
-    return { tasks, deleted: del, limitHours: lw.limitHours, limitU: lw.limitU || 0, limitHoursP: lpp.limitHoursP, limitUP: lpp.limitUP || 0, notified };
+    return { tasks, deleted: del, limitHours: lw.limitHours, limitU: lw.limitU || 0, limitHoursP: lpp.limitHoursP, limitUP: lpp.limitUP || 0, weeks: mergeWeeks(L.weeks, R.weeks), notified };
   }
   function applyMerged(m) {
     const Lmap = {}; for (const t of state.tasks) Lmap[t.id] = t;
@@ -1231,12 +1496,15 @@
     for (const t of m.tasks) { ids.add(t.id); const l = Lmap[t.id]; if (!l || stable(l) !== stable(t)) { changes++; if (t.id === openId) openChanged = true; } }
     for (const id in Lmap) if (!ids.has(id)) { changes++; if (id === openId) openChanged = true; }
     state.tasks = m.tasks; state.deleted = m.deleted; state.limitHours = m.limitHours; state.limitU = m.limitU; state.limitHoursP = m.limitHoursP; state.limitUP = m.limitUP; state.notified = m.notified;
+    const wchg = stable(state.weeks || {}) !== stable(m.weeks || {}); state.weeks = m.weeks || {};
     resetSnap(); persist();
+    if (wchg && !$('wkSheet').hidden) { try { renderWk(); } catch (e) {} }
     if (!changes) { try { render(); } catch (e) {} }     // doar pragurile s-au schimbat: reafișează câmpul și totalurile
     return { changes, openChanged };
   }
   function refreshUI(openChanged) {
     render();
+    if (!$('wkSheet').hidden) renderWkSafe();
     if (!openId) return;
     const t = cur();
     if (!t) { $('detail').hidden = true; openId = null; render(); return; }
