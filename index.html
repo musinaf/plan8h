@@ -1257,7 +1257,7 @@
     if (!W.cap.length) s2 += '<div class="hint">Nimic de sortat încă. Adaugă elemente la pasul 1.</div>';
     // 3
     const s3 = W.big.map((g, i) => {
-      const tk = g.tid ? state.tasks.find(t => t.id === g.tid) : null, ttl = tk ? tk.title : g.t, has = !!ttl;
+      const gc = !g.tid && g.cid ? W.cap.find(c => c.id === g.cid) : null, tk = g.tid || (gc && gc.tid) ? state.tasks.find(t => t.id === (g.tid || gc.tid)) : null, ttl = tk ? tk.title : g.t, has = !!ttl;
       const st = !has ? '' : tk ? (tk.done ? '<span class="st ok">gata ✓</span>' : '<span class="st">deschis</span>') : '<span class="st">fără task</span>';
       return `<button type="button" class="slot" data-a="bigpick" data-i="${i}" aria-label="Big ${i + 1}"><span class="bl ${has ? 'f' : ''}">${i + 1}</span><span class="sl ${has ? '' : 'ph'}">${has ? escW(ttl) : 'Atinge ca să alegi…'}</span>${st}</button>`;
     }).join('') + `<div class="hint" style="margin-top:6px">Atingi o bulină și alegi din elementele DO sau din task-urile săptămânii.</div>`;
@@ -1414,7 +1414,7 @@
     if (!title) { $('wkErr').textContent = 'Scrie un titlu.'; $('wkT').focus(); return; }
     if (!wkM.day) { $('wkErr').textContent = 'Alege ziua.'; return; }
     const t = newTask(title, wkM.est, wkM.day, null, wkM.cat, curPlan); state.tasks.push(t);
-    if (wkM.cap) edW(W => { const c = W.cap.find(x => x.id === wkM.cap); if (c) { c.tid = t.id; c.day = wkM.day; } }, true); else save();
+    if (wkM.cap) edW(W => { const c = W.cap.find(x => x.id === wkM.cap); if (c) { c.tid = t.id; c.day = wkM.day; c.k = 'DO'; for (const g of W.big) if (g.cid === c.id || (!g.cid && !g.tid && g.t === c.t)) { g.tid = t.id; g.cid = c.id; } } }, true); else save();
     closeWkTask(); render(); renderWk(); checkThresholds(wkM.day);
   };
   const showEst = () => { $('estV').textContent = fmtEstStep(newEst);  };
