@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6feb">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Plan 8h</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --txt:#1c1e21; --mut:#6b7280; --pri:#1f6feb; --ok:#1a9d55; --warn:#e08a00; --line:#e5e7eb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111317; --card:#1b1e24; --txt:#eceef1; --mut:#9aa3af; --line:#2b3039; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif; background:var(--bg); color:var(--txt);
+         padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  main { max-width:560px; margin:0 auto; padding:12px; }
+  h1 { font-size:20px; margin:8px 4px 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:6px; white-space:nowrap; }
+  .hr { display:flex; align-items:center; gap:6px; flex-wrap:nowrap; flex:1 1 auto; min-width:0; justify-content:flex-end; }
+  button.chip { min-width:60px; text-align:center; padding:0 8px; height:40px; font-size:13px; border-radius:10px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:0 1 auto; font-weight:500; background:rgba(26,157,85,.15); color:var(--ok); }
+  button.chip.w { background:rgba(224,138,0,.18); color:var(--warn); }
+  button.chip.n { background:var(--card); color:var(--mut); border:1px solid var(--line); }
+  #syncToast { position:fixed; left:12px; right:12px; bottom:calc(14px + env(safe-area-inset-bottom)); max-width:536px; margin:0 auto;
+               background:#2b3039; color:#fff; border-radius:12px; padding:10px 12px; z-index:30; font-size:14px; }
+  #syncToast[hidden] { display:none; }
+  .syf { margin-top:10px; }
+  .syf label { display:block; font-size:13px; color:var(--mut); margin-bottom:4px; }
+  h3 { font-size:15px; margin:18px 0 8px; color:var(--mut); font-weight:600; }
+  .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .daybar { display:flex; gap:8px; align-items:center; }
+  .daybar button { width:56px; height:40px; padding:0; font-size:22px; flex:none; }
+  .daybar input[type=date] { flex:1; }
+  input, button, select, textarea { font:inherit; color:inherit; }
+  input[type=text], input[type=password], input[type=number], input[type=date], input[type=datetime-local], textarea {
+    width:100%; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); }
+  textarea { resize:vertical; min-height:110px; }
+  button { border:0; border-radius:10px; padding:10px 14px; background:var(--pri); color:#fff; cursor:pointer; }
+  button.rep { display:flex; align-items:center; justify-content:center; width:48px; height:40px; padding:0; border-radius:10px; background:rgba(31,111,235,.12); color:var(--pri); font-size:13px; font-weight:500; flex:none; white-space:nowrap; }
+  button#notifBtn { width:40px; height:40px; padding:0; flex:none; border-radius:10px; background:var(--card); border:1px solid var(--line); font-size:18px; }
+  #rBack, #rMode .flt { height:40px; border-radius:10px; }
+  #rBack { width:40px; padding:0; font-size:22px; line-height:1; }
+  #rPlan { font-size:18px; font-weight:700; white-space:nowrap; color:var(--txt); flex:1; text-align:center; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  #rStripe { height:4px; border-radius:2px; margin:-2px 4px 12px; }
+  @media (max-width:380px) { #rPlan { font-size:16px; } }
+  #rMode .flt { padding:0 12px; font-size:13px; }
+  button.ghost { background:transparent; color:var(--mut); padding:6px 10px; }
+  button.sec { background:var(--bg); color:var(--txt); border:1px solid var(--line); }
+  button.danger { color:#d33; }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row.wrap { flex-wrap:wrap; }
+  .week { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:10px; }
+  .wd { text-align:center; padding:6px 0; border-radius:10px; background:var(--bg); border:1px solid transparent; cursor:pointer; font-size:12px; color:var(--mut); }
+  .wd b { display:block; font-size:15px; color:var(--txt); font-weight:600; }
+  .wd.sel { border-color:var(--pri); }
+  .wd.today b { color:var(--pri); }
+  .wd b { margin-bottom:3px; }
+  .wd .pl { margin:0 3px 3px; border-radius:6px; padding:2px 0; font-size:14px; line-height:1.25; }
+  .wd .pl small { display:block; font-size:14px; }
+  .wd .pl .p { font-weight:600; }
+  .wd .pl .w { font-weight:400; }
+  .wd .pl.w0 { background:#B5D4F4; color:#042C53; }
+  .wd .pl.p0 { background:#C0DD97; color:#173404; }
+  .wd .pl.ov .p { color:#854F0B; }
+  .wlg { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--mut); margin:8px 2px 0; align-items:center; }
+  .wlg i { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin-right:5px; }
+  .meter { margin:10px 0 2px; }
+  .meter .lbl { display:flex; justify-content:space-between; font-size:14px; color:var(--mut); margin-bottom:4px; }
+  .bar { height:10px; border-radius:6px; background:var(--line); overflow:hidden; }
+  .bar > i { display:block; height:100%; background:var(--pri); width:0; transition:width .3s; }
+  .bar.full > i { background:var(--warn); }
+  .task { display:flex; gap:10px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .task:first-child { border-top:0; }
+  .task .t { flex:1; min-width:0; cursor:pointer; }
+  .task .t b { display:block; overflow-wrap:anywhere; }
+  .task .t small { color:var(--mut); }
+  .task.done .t b { text-decoration:line-through; color:var(--mut); }
+  .task input[type=checkbox] { width:22px; height:22px; flex:none; }
+  .play { width:40px; height:40px; border-radius:50%; padding:0; font-size:16px; flex:none; }
+  .play.on { background:var(--warn); }
+  .empty { color:var(--mut); text-align:center; padding:12px; }
+  .msg { font-size:13px; color:var(--mut); margin-top:6px; }
+  details summary { cursor:pointer; color:var(--mut); }
+  label.small { font-size:14px; color:var(--mut); }
+  #detail, #report { position:fixed; inset:0; background:var(--bg); overflow-y:auto; z-index:10;
+            padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  #detail[hidden], #report[hidden] { display:none; }
+  .dh { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .sess { border-top:1px solid var(--line); }
+  .sess:first-child { border-top:0; }
+  .sr { display:flex; gap:8px; align-items:center; padding:8px 0; cursor:pointer; }
+  .sr .tm { flex:1; }
+  .sr .dur { color:var(--mut); font-size:14px; }
+  .run { color:var(--warn); }
+  .ed { background:rgba(31,111,235,.10); border-radius:10px; padding:10px; margin:0 0 8px; }
+  .ed .et { font-size:13px; font-weight:600; }
+  .ed .f { display:flex; gap:6px; align-items:center; margin-top:8px; }
+  .ed .f span { flex:none; width:50px; color:var(--mut); font-size:13px; }
+  .ed .f input[type=date] { flex:1; min-width:0; }
+  .ed .f input.tm24 { text-align:center; font-size:16px; color:var(--txt); }
+  .ed .f input.tm24.bad { border-color:#A32D2D; background:#FCEBEB; }
+  .ed .f input[type=time] { flex:none; width:114px; padding:10px 6px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+  .ed .f input[type=date] { background:var(--card); }
+  .ed .eb { display:flex; gap:8px; margin-top:10px; }
+  .tot { display:flex; justify-content:space-between; color:var(--mut); font-size:14px; padding-top:8px; border-top:1px solid var(--line); margin-top:4px; }
+  .tot b { color:var(--txt); font-weight:600; }
+  #toast { position:fixed; left:12px; right:12px; bottom:calc(14px + env(safe-area-inset-bottom)); max-width:536px; margin:0 auto;
+           background:#2b3039; color:#fff; border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; z-index:20; }
+  #toast[hidden] { display:none; }
+  #toast button { background:transparent; color:#7db4ff; padding:6px 10px; }
+  .big { width:100%; font-size:17px; padding:14px; }
+  .big.on { background:var(--warn); }
+  .err { color:#d33; font-size:13px; }
+  .cm { padding:10px 0; border-top:1px solid var(--line); }
+  .cm:first-child { border-top:0; }
+  .cm .mt { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--mut); margin-bottom:3px; }
+  .cm .mt button { padding:4px 8px; font-size:14px; }
+  .cm .tx { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .cm .ced { background:rgba(31,111,235,.10); border-radius:10px; padding:10px; }
+  .cm .ced textarea { min-height:80px; background:var(--card); }
+  .cm .eb { display:flex; gap:8px; margin-top:8px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .tile { background:var(--bg); border-radius:10px; padding:8px 10px; }
+  .tile .n { font-size:20px; font-weight:600; }
+  .tile .l { font-size:12px; color:var(--txt); }
+  .flts { display:flex; gap:6px; margin-top:10px; overflow-x:auto; scrollbar-width:none; }
+  .flts::-webkit-scrollbar { display:none; }
+  button.flt { flex:0 0 auto; padding:5px 12px; font-size:13px; border-radius:8px; background:transparent; color:var(--mut); border:1px solid var(--line); }
+  button.flt.on { background:rgba(31,111,235,.12); color:var(--pri); border-color:var(--pri); }
+  .task .t small { display:block; }
+  .task .t .lc { display:block; color:var(--mut); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .task .t .crr { display:block; color:var(--warn); font-size:13px; }
+  .warnbar { background:rgba(224,138,0,.14); border:1px solid rgba(224,138,0,.45); border-radius:14px; padding:12px; margin-bottom:12px; }
+  .warnbar b { color:var(--warn); }
+  .warnbar .s { font-size:13px; color:var(--warn); margin-top:2px; overflow-wrap:anywhere; }
+  .sumc { background:rgba(224,138,0,.14); color:var(--warn); border-radius:10px; padding:8px 10px; font-size:13px; margin-bottom:12px; }
+  .tl { padding-left:14px; border-left:2px solid var(--line); margin-left:4px; }
+  .ev { position:relative; padding:0 0 12px 8px; }
+  .ev:last-child { padding-bottom:0; }
+  .ev::before { content:""; position:absolute; left:-20px; top:6px; width:10px; height:10px; border-radius:50%; background:var(--mut); }
+  .ev.m::before { background:var(--warn); }
+  .ev.d::before { background:var(--ok); }
+  .ev .w { font-size:12px; color:var(--mut); }
+  .rnav { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .rnav button { padding:6px 14px; }
+  .tile .n small { font-size:12px; font-weight:400; color:var(--txt); }
+  .rcap { font-size:12px; color:var(--txt); margin:14px 0 6px; }
+  .rst { display:flex; height:18px; border-radius:5px; overflow:hidden; gap:2px; }
+  .rlg { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--txt); margin-top:6px; }
+  .rlg i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  .rit { display:flex; justify-content:space-between; gap:8px; font-size:13px; padding:6px 0; border-top:1px solid var(--line); }
+  .rit span:last-child { color:var(--txt); white-space:nowrap; }
+  .zone { border-top:4px solid var(--zc); }
+  .zh { display:flex; align-items:center; margin-bottom:2px; }
+  .zh b { font-size:15px; font-weight:600; }
+  .zh .s { margin-left:auto; font-size:12px; color:var(--txt); }
+  .catsel { display:flex; gap:6px; margin-top:8px; }
+  .catsel button { flex:1; height:40px; padding:0; border-radius:10px; font-size:13px; }
+  .catsel button { color:#111; border:1.5px solid transparent; }
+  .catsel button[data-c=u] { background:#FCEBEB; } .catsel button[data-c=i] { background:#FAEEDA; } .catsel button[data-c=o] { background:#EAF3DE; }
+  .catsel button.on { border:1.5px solid #111; font-weight:600; }
+  #repOv { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:50; display:flex; align-items:flex-start; justify-content:center; overflow-y:auto; padding:16px 12px; }
+  #repOv[hidden] { display:none; }
+  #repBox { background:var(--card); border-radius:14px; width:100%; max-width:420px; padding:14px; margin:auto 0; }
+  #repBox h2 { font-size:17px; margin:0 0 8px; }
+  #repBox .lb { font-size:12px; color:var(--txt); margin:10px 2px 4px; }
+  #repBox .rw { display:flex; gap:8px; align-items:center; margin-top:8px; }
+  #repBox .rw .v { flex:1; font-size:15px; font-weight:600; }
+  #repDays { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+  #repDays button { height:40px; padding:0; font-size:14px; border-radius:10px; background:var(--bg); color:#111; border:1.5px solid #cfd2d6; }
+  #repDays button.on { background:#B5D4F4; color:#042C53; border-color:#0C447C; font-weight:600; }
+  #repPv { background:var(--bg); border-radius:10px; padding:8px 10px; font-size:13px; margin-top:12px; color:var(--txt); }
+  #repPv.bad { color:#A32D2D; }
+  #repBox .ac { display:flex; gap:8px; margin-top:12px; }
+  #repBox .ac button { flex:1; height:42px; padding:0; }
+  button.stp { width:44px; height:40px; padding:0; display:flex; align-items:center; justify-content:center; border-radius:10px; background:var(--card); color:#111; border:1.5px solid #9ca3af; }
+  .rmm { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:10px; }
+  .rmm div { background:var(--bg); border-radius:10px; padding:6px 8px; }
+  .rmm b { font-size:16px; font-weight:600; display:block; }
+  .rmm span { font-size:11px; color:var(--txt); }
+  .rh { font-size:12px; font-weight:600; margin:2px 4px 8px; }
+  .errbar { background:#FCEBEB; border:1px solid #F09595; color:#791F1F; border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:14px; }
+  .errbar[hidden] { display:none; }
+  main { position:relative; }
+  button.plan { display:flex; align-items:center; gap:2px; height:40px; padding:0 2px 0 0; background:transparent; color:var(--txt); font-size:18px; font-weight:700; white-space:nowrap; flex:none; border-radius:10px; }
+  #planStripe { height:4px; border-radius:2px; margin:-6px 4px 12px; }
+  .planmenu { position:absolute; left:12px; z-index:20; width:260px; max-width:calc(100% - 24px); background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.18); overflow:hidden; }
+  .planmenu[hidden] { display:none; }
+  .planmenu button { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:12px; background:transparent; color:var(--txt); border-radius:0; border-top:1px solid var(--line); }
+  .planmenu button:first-child { border-top:0; }
+  .planmenu button.on { background:var(--bg); }
+  .planmenu .dot { width:12px; height:12px; border-radius:4px; flex:none; }
+  .planmenu b { display:block; font-size:15px; font-weight:600; }
+  .planmenu small { display:block; font-size:12px; color:var(--txt); }
+  .planmenu .ck { margin-left:auto; font-weight:700; }
+  button.ind { width:40px; height:40px; padding:0; flex:none; display:flex; align-items:center; justify-content:center; border-radius:10px; }
+  button.ind.ok { background:#EAF3DE; border:1px solid #97C459; color:#27500A; }
+  button.ind.wn { background:#FAEEDA; border:1px solid #EF9F27; color:#633806; }
+  #indMenu { left:auto; right:12px; width:290px; cursor:default; }
+  #indMenu .it { display:flex; gap:10px; align-items:flex-start; padding:12px; }
+  #indMenu .it b { display:block; font-size:15px; font-weight:600; }
+  #indMenu .it span { display:block; font-size:12px; color:var(--txt); margin-top:2px; overflow-wrap:anywhere; }
+  #indMenu .ac { display:flex; gap:6px; padding:0 12px 12px; }
+  #indMenu .ac button { flex:1; width:auto; height:40px; padding:0; justify-content:center; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--txt); font-size:13px; }
+  #indMenu .ac button.pr { background:var(--pri); color:#fff; border-color:var(--pri); }
+  button.chip { flex:none; }
+  @media (max-width:380px) { #planBtn { font-size:16px; } button.chip { min-width:52px; } button.rep { width:44px; } .hr { gap:4px; } }
+</style>
+</head>
+<body>
+<main id="home">
+  <h1><button class="plan" id="planBtn" aria-haspopup="true" aria-expanded="false"><span id="planName">Work Plan</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="hr"><button class="chip n" id="syncChip">Fără sincronizare</button><button class="rep" id="repBtn" aria-label="Raport"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="6" width="3" height="11" rx="1"/><rect x="16" y="9" width="3" height="8" rx="1"/></svg></button><button class="ghost" id="notifBtn" aria-label="Activează notificările" title="Activează notificările">🔔</button><button class="ind ok" id="indBtn" aria-haspopup="true" aria-expanded="false" aria-label="Stare aplicație"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></button></span></h1>
+  <div id="planMenu" class="planmenu" hidden></div>
+  <div id="indMenu" class="planmenu" hidden></div>
+  <div id="planStripe"></div>
+
+  <div class="errbar" id="saveWarn" hidden></div>
+  <div id="leftBanner"></div>
+
+  <div class="card">
+    <div class="daybar">
+      <button class="sec" id="prev">‹</button>
+      <input type="date" id="day">
+      <button class="sec" id="next">›</button>
+    </div>
+    <div class="week" id="week"></div>
+    <div class="wlg"><span><i style="background:#B5D4F4"></i>Work Plan</span><span><i style="background:#C0DD97"></i>Personal Plan</span></div>
+    <div class="meter">
+      <div class="lbl"><span>Planificat (estimat)</span><span id="plannedTxt"></span></div>
+      <div class="bar" id="plannedBar"><i></i></div>
+    </div>
+    <div class="meter">
+      <div class="lbl"><span>Lucrat (cronometru)</span><span id="workedTxt"></span></div>
+      <div class="bar" id="workedBar"><i></i></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="n" id="tDone"></div><div class="l">terminate</div></div>
+      <div class="tile"><div class="n" id="tPast"></div><div class="l" id="tPastL"></div></div>
+    </div>
+    <div class="flts" id="flts">
+      <button class="flt on" data-f="all">All</button><button class="flt" data-f="open">Open</button><button class="flt" data-f="done">Done</button><button class="flt" data-f="past">Old</button><button class="flt" data-f="new">New</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <form id="form">
+      <input type="text" id="title" placeholder="Task nou…" required autocomplete="off">
+      <div class="catsel" id="catSel"><button type="button" data-c="u">Urgent</button><button type="button" data-c="i">Important</button><button type="button" data-c="o">Opțional</button></div>
+      <div class="row" style="margin-top:8px;gap:6px">
+        <div id="estV" style="flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap">30 min</div>
+        <button type="button" class="stp" id="estMinus" aria-label="Mai puțin cu 30 de minute"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button type="button" class="stp" id="estPlus" aria-label="Mai mult cu 30 de minute"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button type="button" class="stp" id="repeatBtn" aria-label="Task repetitiv" title="Task repetitiv"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+        <button type="submit" style="margin-left:2px;height:40px;padding:0 12px">Adaugă</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="list"></div>
+  <div id="carryWrap"></div>
+
+  <div class="card">
+    <details>
+      <summary>Setări</summary>
+      <div class="row" style="margin-top:10px">
+        <label class="small" for="limit" id="limLbl">Prag notificare (ore):</label>
+        <input type="number" id="limit" min="1" max="24" step="0.5" style="width:90px">
+      </div>
+      <div class="row wrap" style="margin-top:12px">
+        <button class="sec" id="export">Exportă datele</button>
+        <button class="sec" id="importBtn">Importă datele</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <h3>Sincronizare GitHub</h3>
+      <div class="syf"><label for="syRepo">Repository (privat)</label>
+        <input type="text" id="syRepo" placeholder="musinaf/plan8h-date" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+      <div class="syf"><label for="syToken">Token</label>
+        <input type="password" id="syToken" placeholder="github_pat_…" autocomplete="off"></div>
+      <div class="row wrap" style="margin-top:10px">
+        <button id="syConnect">Conectează</button>
+        <button class="sec" id="syNow">Sincronizează acum</button>
+        <button class="sec" id="syOff">Deconectează</button>
+      </div>
+      <p class="msg" id="syStatus"></p>
+      <p class="msg">Fără sincronizare, datele sunt salvate doar pe acest dispozitiv. Exportă din când în când o copie de siguranță.</p>
+      <p class="msg">Notificarea pentru timp lucrat funcționează cel mai sigur cât timp cronometrul rulează și aplicația este deschisă sau recent în fundal. La redeschidere, aplicația verifică din nou pragurile.</p>
+    </details>
+  </div>
+</main>
+
+<div id="report" hidden>
+  <main>
+    <div class="dh">
+      <button class="sec" id="rBack" aria-label="Înapoi">‹</button>
+      <div id="rPlan"></div>
+      <div class="flts" id="rMode" style="margin:0"><button class="flt on" data-m="week">Săptămână</button><button class="flt" data-m="month">Lună</button></div>
+    </div>
+    <div id="rStripe"></div>
+    <div class="card">
+      <div class="rnav"><button class="sec" id="rPrev" aria-label="Perioada anterioară">‹</button><b id="rLbl"></b><button class="sec" id="rNext" aria-label="Perioada următoare">›</button></div>
+      <div id="rBody"></div>
+    </div>
+    <div id="rCats"></div>
+  </main>
+</div>
+
+<div id="detail" hidden>
+  <main>
+    <div class="dh">
+      <button class="sec" id="dBack">‹ Înapoi</button>
+      <button class="ghost danger" id="dDel">Șterge task</button>
+    </div>
+    <div class="card">
+      <input type="text" id="dTitle" autocomplete="off" aria-label="Titlu">
+      <div class="row" style="margin-top:10px">
+        <span class="small" style="color:var(--mut)">Estimat</span>
+        <input type="number" id="dH" min="0" max="24" inputmode="numeric" style="width:70px">
+        <span>h</span>
+        <input type="number" id="dM" min="0" max="59" step="5" inputmode="numeric" style="width:70px">
+        <span>min</span>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <span class="small" style="color:var(--mut)">Ziua</span>
+        <input type="date" id="dDate">
+        <button class="sec" id="dTomorrow">Mâine</button>
+      </div>
+      <div class="small" style="color:var(--mut);margin-top:10px">Prioritate</div>
+      <div class="catsel" id="dCat"><button type="button" data-c="u">Urgent</button><button type="button" data-c="i">Important</button><button type="button" data-c="o">Opțional</button></div>
+      <div class="meter">
+        <div class="lbl"><span>Lucrat / estimat</span><span id="dTxt"></span></div>
+        <div class="bar" id="dBar"><i></i></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="big" id="dPlay">▶ Start</button>
+      </div>
+      <label class="row" style="margin-top:12px"><input type="checkbox" id="dDone" style="width:22px;height:22px"> Gata</label>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Istoric</h3>
+      <div id="dSum"></div>
+      <div class="tl" id="dHist"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Comentarii</h3>
+      <textarea id="cNew" placeholder="Scrie un comentariu…" style="min-height:70px"></textarea>
+      <div class="row" style="margin-top:8px"><button id="cAdd">Adaugă</button><span class="err" id="cErr"></span></div>
+      <div id="cList" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Intervale lucrate</h3>
+      <div id="dSess"></div>
+      <div class="tot"><span>Total lucrat</span><b id="dTot"></b></div>
+      <div class="err" id="dErr"></div>
+      <div class="row wrap" style="margin-top:10px">
+        <button class="sec" id="dAddSess">+ Adaugă interval</button>
+        <button class="sec" id="dDup">Duplică task</button>
+      </div>
+    </div>
+  </main>
+  <div id="toast" hidden><span>Interval șters</span><button id="undoBtn">Anulează</button></div>
+</div>
+<div id="syncToast" hidden></div>
+
+<div id="repOv" hidden>
+  <div id="repBox" role="dialog" aria-modal="true" aria-label="Repetă task">
+    <h2>Repetă task</h2>
+    <input type="text" id="repTitle" placeholder="Titlu task" autocomplete="off">
+    <div class="rw"><div class="v" id="repEstV"></div><button type="button" class="stp" id="repEstM" aria-label="Mai puțin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" class="stp" id="repEstP" aria-label="Mai mult"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="lb">Categorie</div>
+    <div class="catsel" id="repCat" style="margin-top:0"><button type="button" data-c="u">Urgent</button><button type="button" data-c="i">Important</button><button type="button" data-c="o">Opțional</button></div>
+    <div class="lb">Zile din săptămână</div>
+    <div id="repDays"><button type="button" data-w="1">L</button><button type="button" data-w="2">Ma</button><button type="button" data-w="3">Mi</button><button type="button" data-w="4">J</button><button type="button" data-w="5">V</button><button type="button" data-w="6">S</button><button type="button" data-w="0">D</button></div>
+    <div class="rw"><div class="v" style="font-weight:400;font-size:14px">Număr de săptămâni</div><button type="button" class="stp" id="repWkM" aria-label="Mai puține"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><div id="repWkV" style="width:28px;text-align:center;font-weight:600"></div><button type="button" class="stp" id="repWkP" aria-label="Mai multe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="rw"><div class="v" style="font-weight:400;font-size:14px">Începe de la</div><input type="date" id="repStart" style="width:150px"></div>
+    <div id="repPv"></div>
+    <div class="ac"><button type="button" class="sec" id="repCancel">Anulează</button><button type="button" id="repGo">Adaugă</button></div>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const KEY = 'plan8h.v1';
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  let DEV;
+  try { DEV = localStorage.getItem('plan8h.dev'); if (!DEV) { DEV = uid(); localStorage.setItem('plan8h.dev', DEV); } } catch (e) { DEV = uid(); }
+
+  // ---- state + migrare ----
+  function migrate(s) {
+    s.tasks = Array.isArray(s.tasks) ? s.tasks : [];
+    s.limitHours = s.limitHours > 0 ? s.limitHours : 8;
+    s.notified = s.notified || {};
+    s.deleted = s.deleted || {};
+    s.limitU = s.limitU || 0;
+    s.limitHoursP = s.limitHoursP > 0 ? s.limitHoursP : s.limitHours;   // Personal Plan: prag propriu (inițial egal cu cel de la Work)
+    s.limitUP = s.limitUP || 0;
+    const now = Date.now();
+    for (const t of s.tasks) {
+      if (!t.u) t.u = now;
+      if (!Array.isArray(t.sessions)) {
+        t.sessions = [];
+        const end = t.startedAt || now;
+        if (t.workedSec > 0) t.sessions.push({ s: end - t.workedSec * 1000, e: end });
+        if (t.startedAt) t.sessions.push({ s: t.startedAt, e: null });
+      }
+      delete t.workedSec; delete t.startedAt;
+      if (!t.sdel || typeof t.sdel !== 'object') t.sdel = {};
+      const used = new Set();
+      for (const x of t.sessions) {   // id-ul vine din ora de start, ca să fie identic pe toate dispozitivele pentru intervalele vechi
+        if (!x.id || used.has(x.id)) { let k = 'g' + x.s; while (used.has(k)) k += 'x'; x.id = k; }
+        used.add(x.id);
+      }
+      t.estMin = t.estMin || 0;
+      if (!t.created) { const c = parseInt(String(t.id).slice(0, 8), 36); t.created = (c > 1.5e12 && c < 4e12) ? c : t.u; }   // id-ul începe cu ora creării
+      if (!t.orig) t.orig = t.date;
+      if (!Array.isArray(t.moves)) t.moves = [];
+      if (!['u', 'i', 'o'].includes(t.cat)) t.cat = 'i';
+      if (!['w', 'p'].includes(t.plan)) t.plan = 'w';
+      if (t.doneAt === undefined) t.doneAt = null;
+      if (!Array.isArray(t.comments)) t.comments = [];
+      if (t.notes && String(t.notes).trim()) {       // vechea notiță devine primul comentariu (id fix, ca să nu se dubleze între dispozitive)
+        const nid = 'n-' + t.id;
+        if (!t.comments.some(c => c.id === nid)) t.comments.push({ id: nid, txt: String(t.notes).trim(), ts: t.u || now });
+      }
+      delete t.notes;
+    }
+    return s;
+  }
+  let uiReady = false;
+  const warn = msg => { const b = $('saveWarn'); if (!b) return; b.textContent = msg || ''; b.hidden = !msg; if (uiReady) updateInd(); };
+  function load() {
+    let raw = null;
+    try { raw = localStorage.getItem(KEY); const s = JSON.parse(raw); if (s && Array.isArray(s.tasks)) return migrate(s); } catch (e) {}
+    if (raw) {   // date deteriorate: le păstrez sub alt nume, ca să nu fie suprascrise de o listă goală
+      let kept = false;
+      try { if (localStorage.getItem(KEY + '.corrupt') == null) localStorage.setItem(KEY + '.corrupt', raw); kept = true; } catch (e) {}
+      warn(kept ? 'Datele salvate pe acest dispozitiv erau deteriorate. Am păstrat o copie separată (plan8h.v1.corrupt). Dacă sincronizarea e activă, taskurile se refac din GitHub.' : 'Datele salvate pe acest dispozitiv erau deteriorate și nu am putut păstra o copie.');
+    }
+    return migrate({ tasks: [], limitHours: 8, limitHoursP: 8, notified: {} });
+  }
+  // `u` = ora ultimei modificări a taskului; se actualizează automat când conținutul se schimbă.
+  const snap = {};
+  function resetSnap() {
+    for (const k in snap) delete snap[k];
+    for (const t of state.tasks) { const { u, ...r } = t; snap[t.id] = JSON.stringify(r); }
+  }
+  function stamp() {
+    const now = Date.now();
+    for (const t of state.tasks) {
+      const { u, ...r } = t, h = JSON.stringify(r);
+      if (snap[t.id] !== h) { t.u = now; snap[t.id] = h; }
+    }
+  }
+  let loadWarned = false;
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); if (loadWarned) warn(''); }
+    catch (e) { loadWarned = true; warn('Nu s-a putut salva pe acest dispozitiv (spațiu plin sau blocat de browser). Exportă datele din Setări, ca să nu pierzi modificările.'); }
+  }
+  function save() { stamp(); persist(); scheduleSync(); }
+  let state = load();
+  resetSnap();
+
+  let curDay = ymd(new Date());
+  let openId = null; // task deschis în detalii
+  let filter = 'all'; // filtru listă: all | past | new
+
+  // ---- timp ----
+  const fmtMin = m => { m = Math.round(m); const h = Math.floor(m/60), r = m%60; return h ? `${h}h ${pad(r)}m` : `${r}m`; };
+  const fmtSec = s => s < 60 ? (s < 1 ? '0m' : '<1m') : fmtMin(s/60);
+  const sessSec = x => ((x.e == null ? Date.now() : x.e) - x.s) / 1000;
+  const workedSec = t => t.sessions.reduce((a, x) => a + Math.max(0, sessSec(x)), 0);
+  const isRunning = t => t.sessions.some(x => x.e == null);
+  const limHours = (pl = curPlan) => pl === 'p' ? state.limitHoursP : state.limitHours;
+  const limitMin = (pl = curPlan) => limHours(pl) * 60;
+  const PLANS = [{ k: 'w', name: 'Work Plan', color: '#B5D4F4' }, { k: 'p', name: 'Personal Plan', color: '#C0DD97' }];
+  let curPlan = 'w';
+  try { const sp = localStorage.getItem('plan8h.plan'); if (sp === 'w' || sp === 'p') curPlan = sp; } catch (e) {}
+  const dayTasks = (d, pl = curPlan) => state.tasks.filter(t => t.date === d && t.plan === pl);
+  const plannedMin = (d, pl = curPlan) => dayTasks(d, pl).reduce((s, t) => s + t.estMin, 0);
+  // Timpul lucrat într-o zi = intervalele (ale tuturor taskurilor) care cad în acea zi; un interval peste miezul nopții se împarte pe cele două zile.
+  const workedMin = (d, pl = curPlan) => {
+    const a = new Date(d + 'T00:00:00'), b = new Date(a); b.setDate(b.getDate() + 1);
+    const A = a.getTime(), B = b.getTime(), now = Date.now();
+    let ms = 0;
+    for (const t of state.tasks) if (t.plan === pl) for (const x of t.sessions) ms += Math.max(0, Math.min(x.e == null ? now : x.e, B) - Math.max(x.s, A));
+    return ms / 60000;
+  };
+  const dayShort = ['D', 'L', 'Ma', 'Mi', 'J', 'V', 'S'];
+  const fmtDay = d => { const x = new Date(d + 'T12:00:00'); return `${pad(x.getDate())}.${pad(x.getMonth()+1)}`; };
+
+  // ---- taskuri mutate pe alte zile ----
+  const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+  const agoTxt = n => n === 1 ? 'acum o zi' : `acum ${n} zile`;
+  const fmtShort = k => { const d = new Date(k + 'T12:00:00'); return `${d.getDate()} ${MON[d.getMonth()]}`; };
+  const isCarried = t => !!t.orig && t.orig < t.date;
+  const carriedLabel = t => `↪ din ${fmtShort(t.orig)} · ${agoTxt(daysBetween(t.orig, t.date))}` + (t.moves.length >= 2 ? ` · mutat ${t.moves.length}×` : '');
+  function moveTask(t, nd) { if (!nd || nd === t.date) return; t.moves.push({ from: t.date, to: nd, at: Date.now() }); t.date = nd; }
+  function setDone(t, v) { t.done = !!v; t.doneAt = v ? Date.now() : null; if (v) stopTask(t); }
+  const CATS = [{ k: 'u', name: 'Urgent', color: '#F7C1C1' }, { k: 'i', name: 'Important', color: '#FAC775' }, { k: 'o', name: 'Opțional', color: '#C0DD97' }];
+  const newTask = (title, estMin, date, comments, cat, plan) => ({ id: uid(), title, estMin, date, done: false, doneAt: null, created: Date.now(), orig: date, moves: [], comments: comments || [], sessions: [], sdel: {}, cat: cat || 'i', plan: plan || curPlan });
+  // taskuri nefinalizate rămase pe zile trecute, cele mai vechi primele
+  const leftovers = (pl = curPlan) => { const today = ymd(new Date()); return state.tasks.filter(t => t.plan === pl && !t.done && t.date < today).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.created || 0) - (b.created || 0)); };
+
+  function stopAll() {
+    const now = Date.now();
+    for (const t of state.tasks) for (const x of t.sessions) if (x.e == null) x.e = now;
+  }
+  function startTask(t) { stopAll(); t.sessions.push({ id: uid(), s: Date.now(), e: null, dev: DEV }); }
+  function stopTask(t) { const now = Date.now(); for (const x of t.sessions) if (x.e == null) x.e = now; }
+
+  // ---- notificări ----
+  async function notify(title, body, tag) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) { await reg.showNotification(title, { body, tag, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200,100,200] }); return; }
+    } catch (e) {}
+    try { new Notification(title, { body, tag, icon: 'icon-192.png' }); } catch (e) {}
+  }
+  function updateNotifBtn() {
+    const b = $('notifBtn');
+    if (!('Notification' in window)) { b.textContent = '🔕'; b.title = b.ariaLabel = 'Notificări indisponibile'; b.disabled = true; return; }
+    b.style.display = Notification.permission === 'granted' ? 'none' : '';
+    const dn = Notification.permission === 'denied';
+    b.textContent = dn ? '🔕' : '🔔';
+    b.title = b.ariaLabel = dn ? 'Notificări blocate în setările telefonului' : 'Activează notificările';
+  }
+  $('notifBtn').onclick = async () => { if ('Notification' in window) { await Notification.requestPermission(); updateNotifBtn(); } };
+
+  // Planificat: pentru orice zi de azi încolo. Lucrat: doar azi. O singură notificare pe tip și zi.
+  function checkThresholds(extraDay) {
+    const today = ymd(new Date());
+    const days = new Set([today]);
+    if (extraDay && extraDay >= today) days.add(extraDay);
+    // cele 8 ore se socotesc separat pe fiecare plan; notificările vin indiferent care plan e deschis
+    for (const P of PLANS) {
+      const sf = P.k === 'w' ? '' : '_' + P.k, pre = P.k === 'w' ? '' : P.name + ': ', lim = limitMin(P.k), lh = limHours(P.k);
+      for (const d of days) {
+        const n = state.notified[d] || (state.notified[d] = {});
+        if (!n['planned' + sf] && plannedMin(d, P.k) >= lim) {
+          n['planned' + sf] = true; save();
+          notify(pre + 'Ai planificat ' + lh + 'h pentru ' + (d === today ? 'azi' : fmtDay(d)),
+                 'Timpul estimat al task-urilor a atins ' + fmtMin(plannedMin(d, P.k)) + '. Nu mai adăuga altele.', 'planned' + sf + '-' + d);
+        }
+      }
+      const n = state.notified[today] || (state.notified[today] = {});
+      // notificarea „lucrat" vine doar de pe dispozitivul pe care rulează cronometrul (sau de pe oricare, dacă nu rulează niciunul)
+      const anyRun = state.tasks.some(isRunning);
+      const mine = state.tasks.some(t => t.sessions.some(x => x.e == null && (!x.dev || x.dev === DEV)));
+      if (!n['worked' + sf] && workedMin(today, P.k) >= lim && (mine || !anyRun)) {
+        n['worked' + sf] = true; save();
+        notify(pre + 'Ai lucrat ' + lh + ' ore azi', 'Timpul lucrat a atins ' + fmtMin(workedMin(today, P.k)) + '. Ia o pauză.', 'worked' + sf + '-' + today);
+      }
+    }
+  }
+  // O singură notificare pe zi pentru taskurile rămase din zile trecute; așteaptă prima sincronizare ca să nu se dubleze între dispozitive.
+  function checkLeftover() {
+    if (!syncedOnce) return;
+    for (const P of PLANS) {
+      const L = leftovers(P.k); if (!L.length) continue;
+      const sf = P.k === 'w' ? '' : '_' + P.k, today = ymd(new Date()), n = state.notified[today] || (state.notified[today] = {});
+      if (n['leftover' + sf]) continue;
+      n['leftover' + sf] = true; save();
+      notify((P.k === 'w' ? '' : P.name + ': ') + (L.length === 1 ? '1 task rămas din zile trecute' : L.length + ' taskuri rămase din zile trecute'),
+             'Cel mai vechi e din ' + fmtShort(L[0].date) + '. Deschide aplicația ca să le muți pe azi sau să le termini.', 'leftover' + sf + '-' + today);
+    }
+  }
+
+  // ---- randare listă ----
+  function setBar(id, v) {
+    const el = $(id), pct = Math.min(100, v / limitMin() * 100);
+    el.firstElementChild.style.width = pct + '%';
+    el.classList.toggle('full', v >= limitMin());
+  }
+  function renderMeters() {
+    const p = plannedMin(curDay), w = workedMin(curDay);
+    $('plannedTxt').textContent = `${fmtMin(p)} / ${limHours()}h`;
+    $('workedTxt').textContent = `${fmtMin(w)} / ${limHours()}h`;
+    setBar('plannedBar', p); setBar('workedBar', w);
+  }
+  function renderWeek() {
+    const cur = new Date(curDay + 'T12:00:00');
+    const mon = new Date(cur); mon.setDate(cur.getDate() - ((cur.getDay() + 6) % 7));
+    const today = ymd(new Date());
+    const w = $('week'); w.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(mon); d.setDate(mon.getDate() + i);
+      const k = ymd(d), hh = m => m ? (Math.round(m / 6) / 10) + 'h' : '–';
+      const el = document.createElement('div');
+      el.className = 'wd' + (k === curDay ? ' sel' : '') + (k === today ? ' today' : '');
+      el.dataset.d = k;
+      const blk = (pl, cls) => { const p = plannedMin(k, pl), wk = workedMin(k, pl); return `<div class="pl ${cls}${p >= limitMin(pl) ? ' ov' : ''}"><small class="p">${hh(p)}</small><small class="w">${hh(wk)}</small></div>`; };
+      el.innerHTML = `${dayShort[d.getDay()]}<b>${d.getDate()}</b>${blk('w', 'w0')}${blk('p', 'p0')}`;
+      w.appendChild(el);
+    }
+  }
+  function render() {
+    $('day').value = curDay;
+    $('limit').value = limHours(); $('limLbl').textContent = 'Prag notificare, ' + PLANS.find(x => x.k === curPlan).name + ' (ore):';
+    const list = $('list');
+    const all = dayTasks(curDay);
+    const carried = all.filter(isCarried), carriedDone = carried.filter(t => t.done).length;
+    $('tDone').textContent = `${all.filter(t => t.done).length} / ${all.length}`;
+    $('tPast').textContent = carried.length;
+    $('tPastL').textContent = 'din zilele trecute' + (carried.length ? ` (${carriedDone} ${carriedDone === 1 ? 'terminat' : 'terminate'})` : '');
+    for (const b of document.querySelectorAll('#flts .flt')) b.classList.toggle('on', b.dataset.f === filter);
+    const ts = filter === 'past' ? carried : filter === 'new' ? all.filter(t => !isCarried(t)) : filter === 'open' ? all.filter(t => !t.done) : filter === 'done' ? all.filter(t => t.done) : all;
+    list.innerHTML = '';
+    if (!ts.length) list.innerHTML = `<div class="card"><div class="empty">${all.length ? 'Niciun task în această categorie.' : 'Niciun task pentru această zi.'}</div></div>`;
+    for (const c of CATS) {
+      const zt = ts.filter(t => t.cat === c.k); if (!zt.length) continue;
+      const ac = all.filter(t => t.cat === c.k);
+      const zone = document.createElement('div'); zone.className = 'card zone'; zone.style.setProperty('--zc', c.color);
+      zone.innerHTML = `<div class="zh"><b>${c.name}</b><span class="s">${ac.filter(t => t.done).length} / ${ac.length} · ${fmtMin(ac.reduce((x, t) => x + t.estMin, 0))}</span></div>`;
+      for (const t of zt) {
+        const el = document.createElement('div');
+        el.className = 'task' + (t.done ? ' done' : '');
+        el.dataset.id = t.id;
+        const run = isRunning(t);
+        el.innerHTML = `
+          <input type="checkbox" ${t.done ? 'checked' : ''} aria-label="Gata">
+          <div class="t"><b></b><small><span class="w">${fmtSec(workedSec(t))}</span> / ${fmtMin(t.estMin)}</small></div>
+          <button class="play ${run ? 'on' : ''}" aria-label="${run ? 'Pauză' : 'Start'}">${run ? '⏸' : '▶'}</button>`;
+        const box = el.querySelector('.t');
+        box.querySelector('b').textContent = t.title;
+        const vc = visComments(t);
+        if (vc.length) { const s = document.createElement('span'); s.className = 'lc'; s.textContent = `💬 ${vc.length} · ${vc[0].txt.replace(/\s+/g, ' ')}`; box.appendChild(s); }
+        if (isCarried(t)) { const s = document.createElement('span'); s.className = 'crr'; s.textContent = carriedLabel(t); box.appendChild(s); }
+        zone.appendChild(el);
+      }
+      list.appendChild(zone);
+    }
+    const undone = all.filter(t => !t.done).length;
+    $('carryWrap').innerHTML = undone ? '<button class="sec" id="carry" style="width:100%;margin-bottom:12px">Mută cele nefinalizate pe ziua următoare</button>' : '';
+    renderMeters(); renderWeek(); renderBanner();
+  }
+  let lbMode = 'today', lbDays = 2, lbKey = '';
+  const lbTarget = () => { const d = new Date(); d.setDate(d.getDate() + (lbMode === 'today' ? 0 : lbMode === 'tomorrow' ? 1 : Math.max(1, lbDays))); return ymd(d); };
+  function renderBanner() {
+    const el = $('leftBanner'), L = curDay === ymd(new Date()) ? leftovers() : [];
+    if (!L.length) { el.innerHTML = ''; lbKey = ''; return; }
+    const key = L.length + '|' + L[0].id + '|' + L[0].date;
+    if (key !== lbKey) {   // nu redesenez la fiecare tick, ca să nu pierd cifra care se tastează
+      lbKey = key;
+      el.innerHTML = '<div class="warnbar"><b></b><div class="s"></div>' +
+        '<div class="row" style="margin-top:10px;justify-content:space-between"><span class="s" style="margin:0">Mută pe:</span><span class="s" id="lbTo" style="margin:0"></span></div>' +
+        '<div class="row" id="lbRow" style="margin-top:6px;align-items:center;gap:6px;flex-wrap:nowrap"><button class="sec lbm" data-m="today" style="padding:8px 10px">Astăzi</button><button class="sec lbm" data-m="tomorrow" style="padding:8px 10px">Mâine</button>' +
+        '<span class="s" style="margin:0">peste</span><input type="number" id="lbN" min="1" max="365" inputmode="numeric" style="width:46px;padding:0 4px;text-align:center;box-sizing:border-box;height:var(--bh)"><span class="s" style="margin:0">zile</span></div>' +
+        '<div class="row" style="margin-top:10px"><button id="lbMove">Mută</button><button class="sec" id="lbSee">Vezi taskurile</button></div></div>';
+      el.querySelector('b').textContent = (L.length === 1 ? '1 task nefinalizat' : L.length + ' taskuri nefinalizate') + ' din zile trecute';
+      el.querySelector('.s').textContent = `Cel mai vechi: ${fmtShort(L[0].date)} · ${L[0].title}`;
+      $('lbN').value = lbDays;
+      $('lbRow').style.setProperty('--bh', $('lbRow').querySelector('button').offsetHeight + 'px');
+    }
+    for (const b of el.querySelectorAll('.lbm')) b.style.outline = b.dataset.m === lbMode ? '2px solid var(--pri)' : '';
+    $('lbN').style.outline = lbMode === 'days' ? '2px solid var(--pri)' : '';
+    $('lbTo').textContent = '= ' + fmtShort(lbTarget());
+  }
+
+  // ---- detalii task ----
+  const cur = () => state.tasks.find(t => t.id === openId);
+  function openDetail(id) {
+    openId = id;
+    const t = cur(); if (!t) return;
+    $('dTitle').value = t.title;
+    $('dH').value = Math.floor(t.estMin / 60);
+    $('dM').value = t.estMin % 60;
+    $('dDate').value = t.date;
+    $('dErr').textContent = ''; editIdx = null; editingC = null;
+    $('cNew').value = ''; $('cErr').textContent = '';
+    renderDetail(true); renderComments();
+    $('detail').hidden = false;
+    $('detail').scrollTop = 0;
+    try { history.pushState({ d: 1 }, ''); } catch (e) {}
+  }
+  // ---- raport ----
+  const MONF = ['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
+  let repMode = 'week', repRef = ymd(new Date());
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const rdec = (x, n) => x.toFixed(n).replace('.', ',');
+  function repRange(mode, ref) {
+    const d = new Date(ref + 'T12:00:00');
+    if (mode === 'week') { const s = new Date(d); s.setDate(d.getDate() - (d.getDay() + 6) % 7); const e = new Date(s); e.setDate(s.getDate() + 6); return [ymd(s), ymd(e)]; }
+    return [ymd(new Date(d.getFullYear(), d.getMonth(), 1, 12)), ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0, 12))];
+  }
+  function repShift(dir) {
+    const d = new Date(repRef + 'T12:00:00');
+    if (repMode === 'week') d.setDate(d.getDate() + 7 * dir); else { d.setDate(1); d.setMonth(d.getMonth() + dir); }
+    repRef = ymd(d);
+  }
+  // taskurile sunt grupate după data planificată inițial (orig)
+  function repStats(a, b, cat) {
+    const ts = state.tasks.filter(t => t.orig >= a && t.orig <= b && (!cat || t.cat === cat) && t.plan === curPlan), n = ts.length;
+    if (!n) return { n: 0 };
+    const done = ts.filter(t => t.done);
+    const same = done.filter(t => t.doneAt && ymd(new Date(t.doneAt)) <= t.orig).length;
+    const moved = ts.filter(t => t.moves.length);
+    const ages = done.filter(t => t.doneAt).map(t => Math.max(0, daysBetween(t.orig, ymd(new Date(t.doneAt)))));
+    const timed = done.filter(t => t.estMin > 0 && workedSec(t) > 0);
+    const est = timed.reduce((x, t) => x + t.estMin, 0), wk = timed.reduce((x, t) => x + workedSec(t) / 60, 0);
+    const rt = t => workedSec(t) / 60 / t.estMin;
+    return { n, doneN: done.length, same, later: done.length - same, open: n - done.length,
+      samePct: same / n * 100, movedPct: moved.length / n * 100,
+      avgMoves: moved.length ? moved.reduce((x, t) => x + t.moves.length, 0) / moved.length : 0,
+      age: ages.length ? ages.reduce((x, y) => x + y, 0) / ages.length : null,
+      ratio: est ? wk / est : null, timedN: timed.length,
+      less: timed.filter(t => rt(t) < 0.8).length, more: timed.filter(t => rt(t) > 1.2).length,
+      over: timed.map(t => ({ t, diff: workedSec(t) / 60 - t.estMin })).filter(o => o.diff > 0).sort((x, y) => y.diff - x.diff).slice(0, 3) };
+  }
+  function trend(cur, prev, fmt) {
+    if (cur == null || prev == null) return '';
+    const d = cur - prev; if (Math.abs(d) < 0.005) return ' <small>＝</small>';
+    return ` <small>${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d))}</small>`;
+  }
+  const seg = (parts) => { const tot = parts.reduce((x, p) => x + p[0], 0); return tot ? `<div class="rst">${parts.filter(p => p[0]).map(p => `<div style="flex:${p[0]};background:${p[1]}"></div>`).join('')}</div>` : ''; };
+  const lg = (parts) => `<div class="rlg">${parts.map(p => `<span><i style="background:${p[1]}"></i>${p[2]} ${p[0]}</span>`).join('')}</div>`;
+  function renderReport() {
+    for (const b of document.querySelectorAll('#rMode .flt')) b.classList.toggle('on', b.dataset.m === repMode);
+    const [a, b] = repRange(repMode, repRef);
+    $('rLbl').textContent = repMode === 'week' ? `${fmtShort(a)} – ${fmtShort(b)} ${b.slice(0, 4)}` : `${MONF[+a.slice(5, 7) - 1]} ${a.slice(0, 4)}`;
+    const dp = new Date(a + 'T12:00:00'); dp.setDate(dp.getDate() - 1);
+    const [pa, pb] = repRange(repMode, ymd(dp));
+    const s = repStats(a, b), p = repStats(pa, pb), body = $('rBody');
+    renderRepCats(a, b); { const P = PLANS.find(x => x.k === curPlan); $('rPlan').textContent = P.name; $('rStripe').style.background = P.color; }
+    if (!s.n) { body.innerHTML = '<div class="empty">Niciun task planificat în această perioadă.</div>'; $('rCats').innerHTML = ''; return; }
+    const pv = k => p.n ? p[k] : null;
+    const G = '#C0DD97', Y = '#FAC775', R = '#F7C1C1', B = '#B5D4F4', N = '#D3D1C7';
+    body.innerHTML = `<div class="tiles">
+      <div class="tile"><div class="n">${Math.round(s.samePct)}%${trend(s.samePct, pv('samePct'), x => Math.round(x))}</div><div class="l">închise în ziua planificată</div></div>
+      <div class="tile"><div class="n">${Math.round(s.movedPct)}%${trend(s.movedPct, pv('movedPct'), x => Math.round(x))}</div><div class="l">amânate${s.avgMoves ? ' · medie ' + rdec(s.avgMoves, 1) + ' mutări' : ''}</div></div>
+      <div class="tile"><div class="n">${s.ratio == null ? '–' : rdec(s.ratio, 2) + '×'}${trend(s.ratio, pv('ratio'), x => rdec(x, 2))}</div><div class="l">consumat / estimat</div></div>
+      <div class="tile"><div class="n">${s.age == null ? '–' : rdec(s.age, 1) + ' zile'}${trend(s.age, pv('age'), x => rdec(x, 1))}</div><div class="l">vârstă la închidere</div></div>
+    </div>
+    <div class="rcap">Ce s-a întâmplat cu cele ${s.n} taskuri planificate</div>
+    ${seg([[s.same, G], [s.later, Y], [s.open, R]])}${lg([[s.same, G, 'închise în ziua lor'], [s.later, Y, 'închise mai târziu'], [s.open, R, 'încă deschise']])}
+    <div class="rcap">Estimat față de consumat (taskuri terminate, cu cronometru)</div>
+    ${s.timedN ? seg([[s.less, B], [s.timedN - s.less - s.more, N], [s.more, R]]) + lg([[s.less, B, 'mai puțin'], [s.timedN - s.less - s.more, N, 'cât estimat'], [s.more, R, 'mai mult']]) : '<div class="msg">Nu există taskuri terminate cu timp lucrat.</div>'}
+    <div class="rcap">Cele mai mari depășiri</div>
+    ${s.over.length ? s.over.map(o => `<div class="rit"><span>${esc(o.t.title)}</span><span>${fmtMin(o.t.estMin)} → ${fmtMin(workedSec(o.t) / 60)}</span></div>`).join('') : '<div class="msg">Nicio depășire în această perioadă.</div>'}`;
+  }
+  function renderRepCats(a, b) {
+    const G = '#C0DD97', Y = '#FAC775', R = '#F7C1C1', box = $('rCats'); box.innerHTML = '';
+    const items = CATS.map(c => [c, repStats(a, b, c.k)]).filter(x => x[1].n);
+    if (!items.length) return;
+    box.innerHTML = '<div class="rh">Pe categorii</div>';
+    for (const [c, sc] of items) {
+      const el = document.createElement('div'); el.className = 'card zone'; el.style.setProperty('--zc', c.color);
+      el.innerHTML = `<div class="zh"><b>${c.name}</b><span class="s">${sc.n} ${sc.n === 1 ? 'task' : 'taskuri'}</span></div>
+        ${seg([[sc.same, G], [sc.later, Y], [sc.open, R]])}${lg([[sc.same, G, 'în ziua lor'], [sc.later, Y, 'mai târziu'], [sc.open, R, 'încă deschise']])}
+        <div class="rmm"><div><b>${Math.round(sc.samePct)}%</b><span>în ziua lor</span></div><div><b>${Math.round(sc.movedPct)}%</b><span>amânate</span></div><div><b>${sc.ratio == null ? '–' : rdec(sc.ratio, 2) + '×'}</b><span>consumat / estimat</span></div></div>`;
+      box.appendChild(el);
+    }
+  }
+  function openReport() { repRef = ymd(new Date()); renderReport(); $('report').hidden = false; $('report').scrollTop = 0; try { history.pushState({ r: 1 }, ''); } catch (e) {} }
+  function closeReport() { $('report').hidden = true; }
+  function closeDetail() { $('detail').hidden = true; openId = null; render(); }
+  window.addEventListener('popstate', () => { if (!$('report').hidden) closeReport(); else if (!$('detail').hidden) closeDetail(); });
+
+  function renderDetail(withSessions) {
+    const t = cur(); if (!t) return;
+    const w = workedSec(t) / 60, run = isRunning(t);
+    $('dTxt').textContent = `${fmtMin(w)} / ${fmtMin(t.estMin)}`;
+    const bar = $('dBar');
+    bar.firstElementChild.style.width = Math.min(100, t.estMin ? w / t.estMin * 100 : (w ? 100 : 0)) + '%';
+    bar.classList.toggle('full', t.estMin > 0 && w >= t.estMin);
+    const p = $('dPlay');
+    p.textContent = run ? '⏸ Pauză' : '▶ Start'; p.classList.toggle('on', run);
+    $('dDone').checked = !!t.done;
+    $('dTot').textContent = fmtSec(workedSec(t));
+    renderHist(t);
+    for (const b of document.querySelectorAll('#dCat button')) b.classList.toggle('on', b.dataset.c === t.cat);
+    if (withSessions) renderSessions();
+    else for (const el of document.querySelectorAll('#dSess .sess')) {      // doar durata sesiunii în curs
+      const x = t.sessions[+el.dataset.i]; if (x && x.e == null) el.querySelector('.dur').textContent = fmtSec(sessSec(x));
+    }
+  }
+  function renderHist(t) {
+    const sum = $('dSum');
+    if (isCarried(t)) {
+      const n = t.moves.length;
+      sum.className = 'sumc';
+      sum.textContent = `Planificat inițial pe ${fmtShort(t.orig)} · ${agoTxt(daysBetween(t.orig, t.date))}` + (n === 1 ? ' · mutat o dată' : n > 1 ? ` · mutat de ${n} ori` : '');
+    } else { sum.className = ''; sum.textContent = ''; }
+    const ev = [{ k: 'c', at: t.created || t.u, html: `<b>Creat</b> pentru ${fmtShort(t.orig || t.date)}` }];
+    for (const m of t.moves) ev.push({ k: 'm', at: m.at, html: `<b>Mutat</b> ${fmtShort(m.from)} → ${fmtShort(m.to)}` });
+    if (t.done && t.doneAt) {
+      const n = daysBetween(t.orig || t.date, ymd(new Date(t.doneAt)));
+      ev.push({ k: 'd', at: t.doneAt, html: `<b>Terminat</b> ${n <= 0 ? 'în aceeași zi' : 'după ' + (n === 1 ? 'o zi' : n + ' zile')}` });
+    }
+    ev.sort((a, b) => a.at - b.at);
+    const box = $('dHist'); box.innerHTML = '';
+    for (const e of ev) { const d = document.createElement('div'); d.className = 'ev ' + e.k; d.innerHTML = `${e.html}<div class="w">${fmtStamp(e.at)}</div>`; box.appendChild(d); }
+  }
+  const fmtHM = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  const dayLabel = (ms, taskDate) => {
+    const k = ymd(new Date(ms)); if (k === taskDate) return '';
+    return (k === ymd(new Date()) ? 'Azi' : k === ymd(new Date(Date.now() - 864e5)) ? 'Ieri' : fmtDay(k)) + ' · ';
+  };
+  let editIdx = null, undo = null, undoTimer = null, editingC = null;
+
+  // ---- comentarii ----
+  const MON = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const fmtStamp = ms => { const d = new Date(ms); return `${d.getDate()} ${MON[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''} · ${fmtHM(ms)}`; };
+  const visComments = t => (t.comments || []).filter(c => !c.del).sort((a, b) => b.ts - a.ts);
+  function renderComments() {
+    const t = cur(), box = $('cList'); if (!t) return;
+    box.innerHTML = '';
+    const list = visComments(t);
+    if (!list.length) { box.innerHTML = '<div class="empty">Niciun comentariu încă.</div>'; return; }
+    for (const c of list) {
+      const el = document.createElement('div'); el.className = 'cm'; el.dataset.id = c.id;
+      const meta = fmtStamp(c.ts) + (c.ed ? ' · editat' : '');
+      if (editingC === c.id) {
+        el.innerHTML = `<div class="ced"><div class="mt" style="color:var(--pri);font-weight:600"><span>Editezi comentariul din ${meta.replace(' · editat', '')}</span></div>
+          <textarea class="cta"></textarea><div class="err cer"></div><div class="eb"><button class="cs">Salvează</button><button class="sec cc">Anulează</button></div></div>`;
+        el.querySelector('.cta').value = c.txt;
+      } else {
+        el.innerHTML = `<div class="mt"><span>${meta}</span><span><button class="ghost ce" aria-label="Editează">✎</button><button class="ghost cd" aria-label="Șterge">✕</button></span></div><div class="tx"></div>`;
+        el.querySelector('.tx').textContent = c.txt;
+      }
+      box.appendChild(el);
+    }
+  }
+  function renderSessions() {
+    const t = cur(), box = $('dSess'); box.innerHTML = '';
+    $('dTot').textContent = fmtSec(workedSec(t));
+    if (!t.sessions.length) box.innerHTML = '<div class="empty">Încă niciun interval. Apasă Start.</div>';
+    t.sessions.forEach((x, i) => {
+      const el = document.createElement('div');
+      el.className = 'sess'; el.dataset.i = i;
+      const run = x.e == null;
+      const tm = dayLabel(x.s, t.date) + fmtHM(x.s) + ' – ' + (run ? '<span class="run">în curs</span>' : fmtHM(x.e));
+      let html = `<div class="sr"><span class="tm">${tm}</span><span class="dur">${fmtSec(sessSec(x))}</span><button class="ghost del" aria-label="Șterge intervalul">✕</button></div>`;
+      if (editIdx === i) {
+        const ds = ymd(new Date(x.s)), hs = fmtHM(x.s);
+        html += `<div class="ed"><div class="et">Editezi intervalul</div>
+          <div class="f"><span>Început</span><input type="date" class="fsd" value="${ds}"><input type="text" class="fst tm24" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="HH:MM" aria-label="Ora de început (24h)" value="${hs}" data-old="${hs}"></div>` +
+          (run ? '' : `<div class="f"><span>Sfârșit</span><input type="date" class="fed" value="${ymd(new Date(x.e))}"><input type="text" class="fet tm24" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="HH:MM" aria-label="Ora de sfârșit (24h)" value="${fmtHM(x.e)}" data-old="${fmtHM(x.e)}"></div>`) +
+          `<div class="eb"><button class="sv">Salvează</button><button class="sec cn">Anulează</button></div></div>`;
+      }
+      el.innerHTML = html;
+      box.appendChild(el);
+    });
+  }
+  function showUndo() {
+    $('toast').hidden = false; clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { $('toast').hidden = true; undo = null; }, 6000);
+  }
+
+  $('dBack').onclick = () => { try { history.back(); } catch (e) { closeDetail(); } setTimeout(() => { if (!$('detail').hidden) closeDetail(); }, 50); };
+  $('dTitle').oninput = e => { const t = cur(); if (t) { t.title = e.target.value; save(); } };
+  $('cAdd').onclick = () => {
+    const t = cur(); if (!t) return;
+    const txt = $('cNew').value.trim();
+    if (!txt) { $('cErr').textContent = 'Scrie ceva înainte să adaugi.'; return; }
+    $('cErr').textContent = ''; t.comments.push({ id: uid(), txt, ts: Date.now() });
+    $('cNew').value = ''; save(); renderComments();
+  };
+  $('cNew').oninput = () => { $('cErr').textContent = ''; };
+  $('cList').onclick = e => {
+    const t = cur(), row = e.target.closest('.cm'); if (!t || !row) return;
+    const c = t.comments.find(x => x.id === row.dataset.id); if (!c) return;
+    if (e.target.closest('.ce')) { editingC = c.id; renderComments(); const ta = $('cList').querySelector('.cta'); if (ta) ta.focus(); }
+    else if (e.target.closest('.cc')) { editingC = null; renderComments(); }
+    else if (e.target.closest('.cs')) {
+      const txt = row.querySelector('.cta').value.trim();
+      if (!txt) { row.querySelector('.cer').textContent = 'Comentariul nu poate fi gol.'; return; }
+      if (txt !== c.txt) { c.txt = txt; c.ed = Date.now(); }
+      editingC = null; save(); renderComments();
+    }
+    else if (e.target.closest('.cd')) {
+      if (!confirm('Ștergi comentariul?')) return;
+      c.del = Date.now(); c.txt = ''; save(); renderComments();
+    }
+  };
+  const onEst = () => {
+    const t = cur(); if (!t) return;
+    t.estMin = (parseInt($('dH').value) || 0) * 60 + (parseInt($('dM').value) || 0);
+    save(); renderDetail(false); checkThresholds(t.date);
+  };
+  $('dH').oninput = onEst; $('dM').oninput = onEst;
+  $('dDate').onchange = e => { const t = cur(); if (t && e.target.value) { moveTask(t, e.target.value); save(); renderDetail(false); checkThresholds(t.date); } };
+  $('dTomorrow').onclick = () => {
+    const t = cur(); if (!t) return;
+    const d = new Date(t.date + 'T12:00:00'); d.setDate(d.getDate() + 1);
+    moveTask(t, ymd(d)); $('dDate').value = t.date; save(); renderDetail(false); checkThresholds(t.date);
+  };
+  $('dPlay').onclick = () => { const t = cur(); if (!t) return; isRunning(t) ? stopTask(t) : startTask(t); save(); renderDetail(true); checkThresholds(); };
+  $('dDone').onchange = e => { const t = cur(); if (!t) return; setDone(t, e.target.checked); save(); renderDetail(true); };
+  $('dDel').onclick = () => {
+    const t = cur(); if (!t || !confirm('Ștergi task-ul?')) return;
+    state.tasks = state.tasks.filter(x => x !== t); state.deleted[t.id] = Date.now(); save(); closeDetail();
+    try { history.back(); } catch (e) {}
+  };
+  $('dDup').onclick = () => {
+    const t = cur(); if (!t) return;
+    state.tasks.push(newTask(t.title + ' (copie)', t.estMin, t.date, JSON.parse(JSON.stringify(visComments(t))), t.cat, t.plan));
+    save(); checkThresholds(t.date); $('dErr').textContent = 'Task duplicat pe aceeași zi.';
+  };
+  $('dAddSess').onclick = () => {
+    const t = cur(); if (!t) return;
+    const now = Date.now(); t.sessions.push({ id: uid(), s: now - 30*60000, e: now });
+    t.sessions.sort((a, b) => a.s - b.s); save(); $('dErr').textContent = ''; renderDetail(true); checkThresholds();
+  };
+  $('dSess').onclick = e => {
+    const t = cur(), row = e.target.closest('.sess'); if (!t || !row) return;
+    const i = +row.dataset.i, x = t.sessions[i]; if (!x) return;
+    if (e.target.closest('.del')) {                       // ștergere directă, cu Anulează
+      t.sessions.splice(i, 1); t.sdel[x.id] = Date.now(); undo = { id: t.id, x }; editIdx = null;
+      save(); $('dErr').textContent = ''; renderDetail(true); showUndo(); return;
+    }
+    if (e.target.closest('.cn')) { editIdx = null; $('dErr').textContent = ''; renderSessions(); return; }
+    if (e.target.closest('.sv')) {
+      const fs = row.querySelector('.fst'), fe = row.querySelector('.fet'), hs = normHM(fs.value), he = fe ? normHM(fe.value) : null;
+      if (!hs || (fe && !he)) { (!hs ? fs : fe).classList.add('bad'); $('dErr').textContent = 'Ora trebuie să fie în format 24h, de exemplu 14:15.'; return; }
+      const s = new Date(row.querySelector('.fsd').value + 'T' + hs).getTime();
+      const ed = row.querySelector('.fed');
+      const en = ed ? new Date(ed.value + 'T' + he).getTime() : null;
+      if (isNaN(s) || (ed && (isNaN(en) || en <= s)) || (!ed && s >= Date.now())) {
+        $('dErr').textContent = 'Sfârșitul trebuie să fie după început.'; return;
+      }
+      x.s = s; if (ed) x.e = en;
+      t.sessions.sort((a, b) => a.s - b.s);
+      editIdx = null; $('dErr').textContent = ''; save(); renderDetail(true); checkThresholds(); return;
+    }
+    if (e.target.closest('.ed')) return;                  // click în editor: nu închide
+    if (e.target.closest('.sr')) { editIdx = editIdx === i ? null : i; $('dErr').textContent = ''; renderSessions(); }
+  };
+  // ora în format 24h: câmp propriu, independent de setările telefonului
+  const normHM = v => { const m = /^(\d{1,2}):?(\d{2})$/.exec(String(v).trim()); if (!m) return null; const hh = +m[1], mm = +m[2]; return hh < 24 && mm < 60 ? pad(hh) + ':' + pad(mm) : null; };
+  document.addEventListener('input', e => {
+    const el = e.target; if (!el.classList || !el.classList.contains('tm24')) return;
+    const d = el.value.replace(/\D/g, '').slice(0, 4); el.value = d.length === 4 ? d.slice(0, 2) + ':' + d.slice(2) : d;   // 3 cifre (945) se completează la ieșire: 09:45 el.classList.remove('bad');
+  });
+  document.addEventListener('focusout', e => {
+    const el = e.target; if (!el.classList || !el.classList.contains('tm24')) return;
+    const v = normHM(el.value);
+    if (v) { el.value = v; el.classList.remove('bad'); }
+    else { el.value = el.dataset.old; el.classList.add('bad'); setTimeout(() => el.classList.remove('bad'), 1500); }
+  });
+  $('undoBtn').onclick = () => {
+    if (!undo) return;
+    const t = state.tasks.find(x => x.id === undo.id);
+    if (t) { t.sessions.push(undo.x); delete t.sdel[undo.x.id]; t.sessions.sort((a, b) => a.s - b.s); save(); if (openId === t.id) renderDetail(true); }
+    undo = null; $('toast').hidden = true; clearTimeout(undoTimer);
+  };
+
+  // ---- acțiuni listă ----
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const title = $('title').value.trim();
+    const est = newEst;
+    if (!title) return;
+    state.tasks.push(newTask(title, est, curDay, null, newCat)); newCat = 'i'; newEst = 30; showNewCat(); showEst();
+    $('title').value = '';
+    save(); render(); checkThresholds(curDay);
+  };
+  $('list').onclick = e => {
+    const row = e.target.closest('.task'); if (!row) return;
+    const t = state.tasks.find(x => x.id === row.dataset.id); if (!t) return;
+    if (e.target.closest('.play')) {
+      isRunning(t) ? stopTask(t) : startTask(t);
+    } else if (e.target.type === 'checkbox') {
+      setDone(t, e.target.checked);
+    } else { openDetail(t.id); return; }
+    save(); render(); checkThresholds();
+  };
+  $('carryWrap').onclick = e => {
+    if (!e.target.closest('#carry')) return;
+    const d = new Date(curDay + 'T12:00:00'); d.setDate(d.getDate() + 1);
+    const nd = ymd(d);
+    for (const t of dayTasks(curDay)) if (!t.done) { stopTask(t); moveTask(t, nd); }
+    save(); render(); checkThresholds(nd);
+  };
+  let newCat = 'i', newEst = 30;
+  // ---- task repetitiv: creează task-uri obișnuite pe zilele alese, pentru N săptămâni ----
+  const REP_MAX = 150;
+  let rEst = 30, rCat = 'i', rWk = 4, rDays = new Set();
+  const dmy = d => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}`;
+  function repDates() {
+    const st = $('repStart').value; if (!st) return [];
+    const s0 = new Date(st + 'T12:00:00'), mon = new Date(s0); mon.setDate(s0.getDate() - ((s0.getDay() + 6) % 7));
+    const out = [];
+    for (let w = 0; w < rWk; w++) for (const wd of [1, 2, 3, 4, 5, 6, 0]) {
+      if (!rDays.has(wd)) continue;
+      const d = new Date(mon); d.setDate(mon.getDate() + w * 7 + ((wd + 6) % 7));
+      if (d >= s0 || ymd(d) === st) out.push(ymd(d));
+    }
+    return out;
+  }
+  function repShow() {
+    $('repEstV').textContent = 'Durată: ' + fmtEstStep(rEst);
+    for (const b of document.querySelectorAll('#repCat button')) b.classList.toggle('on', b.dataset.c === rCat);
+    for (const b of document.querySelectorAll('#repDays button')) b.classList.toggle('on', rDays.has(+b.dataset.w));
+    $('repWkV').textContent = rWk;
+    const ds = repDates(), pv = $('repPv'), pn = PLANS.find(x => x.k === curPlan).name;
+    pv.classList.remove('bad');
+    if (!ds.length) { pv.textContent = 'Alege cel puțin o zi.'; pv.classList.add('bad'); }
+    else if (ds.length > REP_MAX) { pv.textContent = `Prea multe task-uri (${ds.length}). Maximum ${REP_MAX} odată.`; pv.classList.add('bad'); }
+    else { const a = new Date(ds[0] + 'T12:00:00'), z = new Date(ds[ds.length - 1] + 'T12:00:00'); pv.textContent = `Se adaugă ${ds.length} ${ds.length === 1 ? 'task' : 'task-uri'} în ${pn}, de ${dayShort[a.getDay()]} ${dmy(a)} până ${dayShort[z.getDay()]} ${dmy(z)}`; }
+    $('repGo').textContent = ds.length && ds.length <= REP_MAX ? `Adaugă ${ds.length} ${ds.length === 1 ? 'task' : 'task-uri'}` : 'Adaugă';
+  }
+  const repOpen = () => {
+    $('repTitle').value = $('title').value.trim(); rEst = newEst; rCat = newCat; rWk = 4;
+    $('repStart').value = curDay; rDays = new Set([new Date(curDay + 'T12:00:00').getDay()]);
+    $('repOv').hidden = false; repShow(); if (!$('repTitle').value) $('repTitle').focus();
+  };
+  const repClose = () => { $('repOv').hidden = true; };
+  $('repeatBtn').onclick = repOpen;
+  $('repCancel').onclick = repClose;
+  $('repOv').onclick = e => { if (e.target === $('repOv')) repClose(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('repOv').hidden) repClose(); });
+  $('repEstM').onclick = () => { rEst = Math.max(30, rEst - 30); repShow(); };
+  $('repEstP').onclick = () => { rEst = Math.min(720, rEst + 30); repShow(); };
+  $('repWkM').onclick = () => { rWk = Math.max(1, rWk - 1); repShow(); };
+  $('repWkP').onclick = () => { rWk = Math.min(26, rWk + 1); repShow(); };
+  $('repCat').onclick = e => { const b = e.target.closest('button'); if (b) { rCat = b.dataset.c; repShow(); } };
+  $('repDays').onclick = e => { const b = e.target.closest('button'); if (!b) return; const w = +b.dataset.w; rDays.has(w) ? rDays.delete(w) : rDays.add(w); repShow(); };
+  $('repStart').onchange = repShow;
+  $('repGo').onclick = () => {
+    const title = $('repTitle').value.trim(), ds = repDates();
+    if (!title) { $('repTitle').focus(); $('repPv').textContent = 'Scrie un titlu.'; $('repPv').classList.add('bad'); return; }
+    if (!ds.length || ds.length > REP_MAX) return;
+    const ids = new Set(state.tasks.map(t => t.id));
+    for (const d of ds) { const t = newTask(title, rEst, d, null, rCat); while (ids.has(t.id)) t.id = uid(); ids.add(t.id); state.tasks.push(t); }
+    if ($('title').value.trim() === title) $('title').value = '';
+    repClose(); save(); render(); checkThresholds(curDay);
+  };
+  const showEst = () => { $('estV').textContent = fmtEstStep(newEst);  };
+  const fmtEstStep = m => { const hh = Math.floor(m / 60), mm = m % 60; return (hh ? hh + 'h' : '') + (hh && mm ? ' ' : '') + (mm ? mm + 'm' : ''); };
+  $('estMinus').onclick = () => { newEst = Math.max(30, newEst - 30); showEst(); };
+  $('estPlus').onclick = () => { newEst = Math.min(720, newEst + 30); showEst(); };
+  showEst();
+  const showNewCat = () => { for (const b of document.querySelectorAll('#catSel button')) b.classList.toggle('on', b.dataset.c === newCat); };
+  $('catSel').onclick = e => { const b = e.target.closest('button'); if (b) { newCat = b.dataset.c; showNewCat(); } };
+  $('dCat').onclick = e => { const b = e.target.closest('button'), t = cur(); if (b && t && t.cat !== b.dataset.c) { t.cat = b.dataset.c; save(); renderDetail(false); } };
+  showNewCat();
+  const planMenu = $('planMenu');
+  function renderPlanUI() {
+    const P = PLANS.find(x => x.k === curPlan);
+    $('planName').textContent = P.name; $('planStripe').style.background = P.color;
+    document.title = P.name;
+  }
+  function openPlanMenu() {
+    const today = ymd(new Date());
+    planMenu.innerHTML = '';
+    for (const p of PLANS) {
+      const ts = state.tasks.filter(t => t.plan === p.k && t.date === today), open = ts.filter(t => !t.done).length;
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.p = p.k; b.className = p.k === curPlan ? 'on' : '';
+      b.innerHTML = `<span class="dot" style="background:${p.color}"></span><span><b>${p.name}</b><small>${ts.length ? ts.length + (ts.length === 1 ? ' task' : ' taskuri') + ' azi · ' + open + ' nefinalizate' : 'niciun task azi'}</small></span>${p.k === curPlan ? '<span class="ck">✓</span>' : ''}`;
+      planMenu.appendChild(b);
+    }
+    const h1 = document.querySelector('h1'); planMenu.style.top = (h1.offsetTop + h1.offsetHeight + 2) + 'px';
+    planMenu.hidden = false; $('planBtn').setAttribute('aria-expanded', 'true');
+  }
+  const closePlanMenu = () => { planMenu.hidden = true; $('planBtn').setAttribute('aria-expanded', 'false'); };
+  $('planBtn').onclick = e => { e.stopPropagation(); closeIndMenu(); planMenu.hidden ? openPlanMenu() : closePlanMenu(); };
+  planMenu.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    curPlan = b.dataset.p; try { localStorage.setItem('plan8h.plan', curPlan); } catch (er) {}
+    filter = 'all'; closePlanMenu(); renderPlanUI(); render();
+  };
+  document.addEventListener('click', e => { if (!planMenu.hidden && !e.target.closest('#planMenu')) closePlanMenu(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlanMenu(); });
+  renderPlanUI();
+  // ---- indicator de stare ----
+  const ICON_OK = $('indBtn').innerHTML;
+  const ICON_WARN = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/></svg>';
+  function indState() {
+    const sw = $('saveWarn');
+    if (!sw.hidden) return { warn: true, title: 'Salvare locală', text: sw.textContent };
+    if (cfg && syncState === 'offline') return { warn: true, title: 'Offline', text: 'Fără conexiune. Modificările se trimit când revii online.' };
+    if (cfg && syncState === 'auth') return { warn: true, title: 'Token expirat', text: 'Tokenul e invalid, expirat sau fără drept pe repository. Creează unul nou în Setări și apasă Conectează.' };
+    if (cfg && syncState === 'error') return { warn: true, title: 'Eroare de sincronizare', text: 'GitHub nu a răspuns corect. Încerc din nou mai târziu.' };
+    if (!cfg) return { warn: false, title: 'Totul e în regulă', text: 'Fără sincronizare. Datele sunt păstrate doar pe acest dispozitiv.' };
+    if (syncState === 'syncing') return { warn: false, title: 'Se sincronizează…', text: 'Modificările se trimit către GitHub.' };
+    return { warn: false, title: 'Totul e în regulă', text: lastSync ? 'Ultima sincronizare la ' + fmtHM(lastSync) + '.' : 'Sincronizarea e conectată.' };
+  }
+  function updateInd() {
+    const s = indState(), b = $('indBtn');
+    b.className = 'ind ' + (s.warn ? 'wn' : 'ok'); b.innerHTML = s.warn ? ICON_WARN : ICON_OK;
+    b.setAttribute('aria-label', s.title); b.title = s.title;
+    if (!$('indMenu').hidden) renderIndMenu();
+  }
+  function renderIndMenu() {
+    const s = indState(), m = $('indMenu');
+    m.innerHTML = `<div class="it">${s.warn ? ICON_WARN.replace('width="24" height="24"', 'width="22" height="22" style="flex:none;color:#854F0B"') : ICON_OK.replace('width="24" height="24"', 'width="22" height="22" style="flex:none;color:#27500A"')}<div><b></b><span></span></div></div>
+      <div class="ac">${cfg ? '<button type="button" class="pr" data-a="sync">Sincronizează acum</button>' : ''}<button type="button" data-a="set">Setări</button></div>`;
+    m.querySelector('b').textContent = s.title; m.querySelector('span').textContent = s.text;
+  }
+  const closeIndMenu = () => { $('indMenu').hidden = true; $('indBtn').setAttribute('aria-expanded', 'false'); };
+  $('indBtn').onclick = e => {
+    e.stopPropagation(); closePlanMenu();
+    if (!$('indMenu').hidden) { closeIndMenu(); return; }
+    renderIndMenu(); const h1 = document.querySelector('h1'); $('indMenu').style.top = (h1.offsetTop + h1.offsetHeight + 2) + 'px';
+    $('indMenu').hidden = false; $('indBtn').setAttribute('aria-expanded', 'true');
+  };
+  $('indMenu').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.a === 'sync') { closeIndMenu(); sync(); }
+    else if (b.dataset.a === 'set') { closeIndMenu(); const d = document.querySelector('details'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  };
+  document.addEventListener('click', e => { if (!$('indMenu').hidden && !e.target.closest('#indMenu')) closeIndMenu(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeIndMenu(); });
+  $('repBtn').onclick = openReport;
+  $('rBack').onclick = () => { try { history.back(); } catch (e) { closeReport(); } setTimeout(() => { if (!$('report').hidden) closeReport(); }, 50); };
+  $('rPrev').onclick = () => { repShift(-1); renderReport(); };
+  $('rNext').onclick = () => { repShift(1); renderReport(); };
+  $('rMode').onclick = e => { const b = e.target.closest('.flt'); if (b) { repMode = b.dataset.m; renderReport(); } };
+  $('flts').onclick = e => { const b = e.target.closest('.flt'); if (b) { filter = b.dataset.f; render(); } };
+  $('leftBanner').onclick = e => {
+    const L = leftovers(), m = e.target.closest('.lbm');
+    if (m) { lbMode = m.dataset.m; renderBanner(); }
+    else if (e.target.closest('#lbN')) { if (lbMode !== 'days') { lbMode = 'days'; renderBanner(); } }
+    else if (e.target.closest('#lbMove')) { const nd = lbTarget(); for (const t of L) { stopTask(t); moveTask(t, nd); } lbMode = 'today'; save(); render(); checkThresholds(nd); }
+    else if (e.target.closest('#lbSee') && L.length) { curDay = L[0].date; render(); }
+  };
+  $('leftBanner').oninput = e => { if (e.target.id === 'lbN') { lbDays = Math.max(1, parseInt(e.target.value, 10) || 1); lbMode = 'days'; renderBanner(); } };
+  const shift = n => { const d = new Date(curDay + 'T12:00:00'); d.setDate(d.getDate() + n); curDay = ymd(d); render(); };
+  $('prev').onclick = () => shift(-1);
+  $('next').onclick = () => shift(1);
+  $('day').onchange = e => { if (e.target.value) { curDay = e.target.value; render(); } };
+  $('week').onclick = e => { const el = e.target.closest('.wd'); if (el) { curDay = el.dataset.d; render(); } };
+  $('limit').onchange = e => {
+    const v = parseFloat(e.target.value);
+    if (v > 0) {
+      const p = curPlan === 'p', sf = p ? '_p' : '';
+      if (p) { state.limitHoursP = v; state.limitUP = Date.now(); } else { state.limitHours = v; state.limitU = Date.now(); }
+      for (const d in state.notified) { delete state.notified[d]['planned' + sf]; delete state.notified[d]['worked' + sf]; }   // renotifică doar pentru planul modificat
+      save(); render(); checkThresholds();
+    }
+  };
+
+  // ---- export / import ----
+  $('export').onclick = () => {
+    const blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `plan8h-${ymd(new Date())}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  $('importBtn').onclick = () => $('importFile').click();
+  $('importFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const s = JSON.parse(await f.text());
+      if (!s || !Array.isArray(s.tasks)) throw new Error('format');
+      if (!confirm(`Înlocuiești datele actuale cu ${s.tasks.length} task-uri din fișier?`)) return;
+      const old = state, ns = migrate(s), now = Date.now();
+      for (const t of old.tasks) if (!ns.tasks.some(x => x.id === t.id)) ns.deleted[t.id] = now;   // ce nu e în fișier, dispare și la sincronizare
+      for (const t of ns.tasks) t.u = now;
+      ns.limitU = now; ns.limitUP = now; state = ns; resetSnap(); save(); render();
+    } catch (err) { alert('Fișierul nu pare a fi o copie Plan 8h.'); }
+    e.target.value = '';
+  };
+
+  // ---- sincronizare GitHub (fișier JSON într-un repository privat) ----
+  const SKEY = 'plan8h.sync', FILE = 'plan8h-data.json';
+  let cfg = null;
+  try { cfg = JSON.parse(localStorage.getItem(SKEY)); } catch (e) {}
+  if (!(cfg && cfg.repo && cfg.token)) cfg = null;
+  let syncedOnce = !cfg;
+  let lastSync = (cfg && cfg.last) || 0, syncing = false, again = false, syncTimer = null, syncState = cfg ? 'idle' : 'off', toastTimer = null;
+
+  const enc = s => { const b = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); };
+  const dec = b => { const bin = atob(b.replace(/\s/g, '')); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); };
+  const stable = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
+  const NKEYS = ['planned', 'worked', 'leftover', 'planned_p', 'worked_p', 'leftover_p'];
+  const cleanNotified = n => { const o = {}; for (const d in (n || {})) if (n[d] && NKEYS.some(k => n[d][k])) o[d] = n[d]; return o; };
+  const canon = d => stable({ tasks: [...d.tasks].sort((a, b) => a.id < b.id ? -1 : 1), deleted: d.deleted, limitHours: d.limitHours, limitU: d.limitU || 0, limitHoursP: d.limitHoursP, limitUP: d.limitUP || 0, notified: cleanNotified(d.notified) });
+  const localDoc = () => ({ tasks: state.tasks, deleted: state.deleted, limitHours: state.limitHours, limitU: state.limitU, limitHoursP: state.limitHoursP, limitUP: state.limitUP, notified: state.notified });
+  function normRemote(d) {
+    const s = migrate({ tasks: Array.isArray(d.tasks) ? d.tasks : [], limitHours: d.limitHours, limitHoursP: d.limitHoursP, notified: d.notified || {} });
+    return { tasks: s.tasks, deleted: d.deleted || {}, limitHours: s.limitHours, limitU: d.limitU || 0, limitHoursP: s.limitHoursP, limitUP: d.limitUP || 0, notified: s.notified };
+  }
+  const cmod = c => Math.max(c.ts || 0, c.ed || 0, c.del || 0);
+  // Intervalele din ambele versiuni se păstrează (după id); cele șterse pe oricare dispozitiv rămân șterse; la același id câștigă versiunea taskului mai nou.
+  function mergeSessions(win, lose) {
+    const cut = Date.now() - 60 * 864e5, sdel = {};
+    for (const o of [lose.sdel || {}, win.sdel || {}]) for (const k in o) sdel[k] = Math.max(sdel[k] || 0, o[k]);
+    const m = {};
+    for (const x of [...(lose.sessions || []), ...(win.sessions || [])]) m[x.id] = { ...x };
+    for (const k in sdel) { delete m[k]; if (sdel[k] < cut) delete sdel[k]; }
+    const ss = Object.values(m).sort((a, b) => a.s - b.s || (a.id < b.id ? -1 : 1));
+    const run = ss.filter(x => x.e == null);                 // două cronometre pornite pe același task, pe dispozitive diferite: rămâne cel mai nou
+    if (run.length > 1) { const keep = run.reduce((a, b) => (b.s > a.s ? b : a)); for (const x of run) if (x !== keep) x.e = Math.max(x.s, Math.min(keep.s, Date.now())); }
+    return { sessions: ss, sdel };
+  }
+  function mergeComments(a, b) {
+    const m = {};
+    for (const c of [...(a || []), ...(b || [])]) { const o = m[c.id]; if (!o || cmod(c) > cmod(o)) m[c.id] = c; }
+    const cut = Date.now() - 60 * 864e5;
+    return Object.values(m).filter(c => !(c.del && c.del < cut)).sort((x, y) => x.ts - y.ts || (x.id < y.id ? -1 : 1));
+  }
+  // Pe fiecare task rămâne versiunea cu `u` mai mare (comentariile se unesc); ștergerile se propagă; notificările deja trimise se unesc.
+  function merge(L, R) {
+    const del = { ...R.deleted };
+    for (const k in L.deleted) del[k] = Math.max(del[k] || 0, L.deleted[k]);
+    const map = {};
+    for (const t of R.tasks) map[t.id] = t;
+    for (const t of L.tasks) {
+      const r = map[t.id]; if (!r) { map[t.id] = t; continue; }
+      const win = (t.u || 0) > (r.u || 0) ? t : r, lose = win === t ? r : t;
+      map[t.id] = { ...win, comments: mergeComments(win.comments, lose.comments), ...mergeSessions(win, lose) };   // comentariile și intervalele se unesc, nu se pierd
+    }
+    const tasks = [];
+    for (const id in map) { const t = map[id]; if (del[id] && del[id] >= (t.u || 0)) continue; tasks.push(t); }
+    const cut = Date.now() - 60 * 864e5;
+    for (const k in del) if (del[k] < cut) delete del[k];
+    const lw = (L.limitU || 0) >= (R.limitU || 0) ? L : R, lpp = (L.limitUP || 0) >= (R.limitUP || 0) ? L : R;
+    const mx = x => Math.max(x.limitU || 0, x.limitUP || 0), lu = mx(L) >= mx(R) ? L : R;
+    let notified = {};
+    if ((L.limitU || 0) !== (R.limitU || 0) || (L.limitUP || 0) !== (R.limitUP || 0)) notified = cleanNotified(lu.notified);
+    else {
+      const ln = cleanNotified(L.notified), rn = cleanNotified(R.notified);
+      for (const d of new Set([...Object.keys(ln), ...Object.keys(rn)])) {
+        const o = {}; for (const k of NKEYS) if ((ln[d] && ln[d][k]) || (rn[d] && rn[d][k])) o[k] = true; notified[d] = o;
+      }
+    }
+    tasks.sort((a, b) => a.id < b.id ? -1 : 1);       // aceeași ordine pe toate dispozitivele (id-ul începe cu ora creării)
+    return { tasks, deleted: del, limitHours: lw.limitHours, limitU: lw.limitU || 0, limitHoursP: lpp.limitHoursP, limitUP: lpp.limitUP || 0, notified };
+  }
+  function applyMerged(m) {
+    const Lmap = {}; for (const t of state.tasks) Lmap[t.id] = t;
+    const ids = new Set(); let changes = 0, openChanged = false;
+    for (const t of m.tasks) { ids.add(t.id); const l = Lmap[t.id]; if (!l || stable(l) !== stable(t)) { changes++; if (t.id === openId) openChanged = true; } }
+    for (const id in Lmap) if (!ids.has(id)) { changes++; if (id === openId) openChanged = true; }
+    state.tasks = m.tasks; state.deleted = m.deleted; state.limitHours = m.limitHours; state.limitU = m.limitU; state.limitHoursP = m.limitHoursP; state.limitUP = m.limitUP; state.notified = m.notified;
+    resetSnap(); persist();
+    if (!changes) { try { render(); } catch (e) {} }     // doar pragurile s-au schimbat: reafișează câmpul și totalurile
+    return { changes, openChanged };
+  }
+  function refreshUI(openChanged) {
+    render();
+    if (!openId) return;
+    const t = cur();
+    if (!t) { $('detail').hidden = true; openId = null; render(); return; }
+    const a = document.activeElement, set = (el, v) => { if (a !== el) el.value = v; };
+    set($('dTitle'), t.title); set($('dH'), Math.floor(t.estMin / 60)); set($('dM'), t.estMin % 60); set($('dDate'), t.date);
+    if (openChanged) editIdx = null;
+    renderDetail(true);
+    if (editingC == null) renderComments();
+  }
+  function showSyncToast(n) {
+    const el = $('syncToast');
+    el.textContent = n === 1 ? 'Am preluat o modificare de pe alt dispozitiv' : `Am preluat ${n} modificări de pe alt dispozitiv`;
+    el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 4000);
+  }
+
+  function setSync(st) {
+    syncState = st;
+    const hm = lastSync ? fmtHM(lastSync) : '';
+    const map = {
+      off: ['Fără sincronizare', 'n', 'Local'], idle: ['Sincronizare…', 'n', 'Sincr…'], syncing: ['⟳ Se sincronizează…', 'n', '⟳'],
+      ok: ['✓ Sincronizat ' + hm, '', '✓ ' + hm], offline: ['Offline · salvat local', 'w', 'Offline'],
+      auth: ['Token expirat · reconectează', 'w', 'Token'], error: ['Eroare sincronizare', 'w', 'Eroare']
+    };
+    const [txt, cls, short] = map[st] || map.error;
+    const c = $('syncChip'); c.textContent = short; c.title = txt; c.setAttribute('aria-label', txt); c.className = 'chip' + (cls ? ' ' + cls : '');
+    const extra = {
+      off: 'Neconectat. Datele rămân doar pe acest dispozitiv.',
+      auth: 'Tokenul e invalid, expirat sau fără drept pe repository. Creează unul nou și apasă Conectează.',
+      offline: 'Fără conexiune. Modificările se trimit când revii online.',
+      error: 'GitHub nu a răspuns corect. Încerc din nou mai târziu.'
+    }[st] || '';
+    $('syStatus').textContent = (cfg ? 'Repository: ' + cfg.repo + '. ' : '') + txt + (extra ? ' ' + extra : '');
+    $('syRepo').placeholder = cfg ? cfg.repo : 'musinaf/plan8h-date';
+    updateInd();
+  }
+  const api = (path, opt = {}) => fetch('https://api.github.com/repos/' + cfg.repo + path, {
+    cache: 'no-store', ...opt,
+    headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + cfg.token, 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) }
+  });
+  function scheduleSync(ms) { if (!cfg) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => sync(), ms || 2000); }
+
+  async function sync() {
+    if (!cfg) return;
+    if (syncing) { again = true; return; }
+    syncing = true; setSync('syncing');
+    let totalChanges = 0, openChanged = false, ok = false;
+    try {
+      for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+        const r = await api('/contents/' + FILE + '?t=' + Date.now());
+        let remote = null, sha = null;
+        if (r.status === 200) {
+          const j = await r.json(); sha = j.sha; let txt;
+          if (j.content && j.encoding !== 'none') txt = dec(j.content);
+          else {   // peste 1 MB GitHub nu mai trimite conținutul în răspunsul obișnuit; îl cerem în format brut
+            const rr = await api('/contents/' + FILE + '?t=' + Date.now(), { headers: { Accept: 'application/vnd.github.raw+json' } });
+            if (!rr.ok) throw { http: rr.status };
+            txt = await rr.text();
+          }
+          remote = normRemote(JSON.parse(txt));
+        }
+        else if (r.status === 404) { /* încă nu există fișierul */ }
+        else if (r.status === 401 || (r.status === 403 && r.headers.get('x-ratelimit-remaining') !== '0')) throw { auth: true };
+        else throw { http: r.status };
+        const L = localDoc();
+        const m = merge(L, remote || { tasks: [], deleted: {}, limitHours: L.limitHours, limitU: 0, limitHoursP: L.limitHoursP, limitUP: 0, notified: {} });
+        if (canon(m) !== canon(L)) { const a = applyMerged(m); totalChanges += a.changes; openChanged = openChanged || a.openChanged; }
+        if (!remote || canon(m) !== canon(remote)) {
+          const body = { message: 'sync ' + new Date().toISOString(), content: enc(JSON.stringify({ v: 1, savedAt: Date.now(), ...m })) };
+          if (sha) body.sha = sha;
+          const p = await api('/contents/' + FILE, { method: 'PUT', body: JSON.stringify(body) });
+          if (p.status === 409 || p.status === 422) continue;           // alt dispozitiv a scris între timp: reluăm
+          if (p.status === 401 || p.status === 403) throw { auth: true };
+          if (!p.ok) throw { http: p.status };
+        }
+        ok = true;
+      }
+      if (!ok) throw { http: 'conflict' };
+      lastSync = Date.now(); cfg.last = lastSync;
+      try { localStorage.setItem(SKEY, JSON.stringify(cfg)); } catch (e) {}
+      setSync('ok');
+      if (totalChanges) { refreshUI(openChanged); showSyncToast(totalChanges); }
+    } catch (e) {
+      setSync(e && e.auth ? 'auth' : (e instanceof TypeError ? 'offline' : 'error'));
+      if (totalChanges) refreshUI(openChanged);
+    } finally {
+      syncing = false; syncedOnce = true; checkLeftover();
+      if (again) { again = false; scheduleSync(500); }
+    }
+  }
+
+  const setMsg = t => { $('syStatus').textContent = t; };
+  $('syConnect').onclick = async () => {
+    const repo = $('syRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, '').replace(/\.git$/, '');
+    const token = $('syToken').value.trim() || (cfg && cfg.token) || '';
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { setMsg('Scrie repository-ul ca nume/repo, de exemplu musinaf/plan8h-date.'); return; }
+    if (!token) { setMsg('Lipește tokenul în câmpul Token.'); return; }
+    const prev = cfg; cfg = { repo, token }; setMsg('Se verifică…');
+    try {
+      const r = await api('');
+      if (r.status === 401) { cfg = prev; setMsg('Token invalid sau expirat.'); return; }
+      if (r.status === 404 || r.status === 403) { cfg = prev; setMsg('Repository negăsit sau tokenul nu are acces la el.'); return; }
+      if (!r.ok) { cfg = prev; setMsg('Eroare GitHub (' + r.status + ').'); return; }
+      const j = await r.json();
+      if (!j.private) { cfg = prev; setMsg('Repository-ul este public, deci datele tale ar fi vizibile oricui. Folosește unul privat.'); return; }
+      if (j.permissions && j.permissions.push === false) { cfg = prev; setMsg('Tokenul nu are drept de scriere. La Contents alege Read and write.'); return; }
+    } catch (e) { cfg = prev; setMsg('Nu pot ajunge la GitHub. Verifică conexiunea la internet.'); return; }
+    try { localStorage.setItem(SKEY, JSON.stringify(cfg)); } catch (e) {}
+    $('syToken').value = ''; sync();
+  };
+  $('syNow').onclick = () => { if (cfg) sync(); else setMsg('Conectează-te întâi: completează repository-ul și tokenul.'); };
+  $('syOff').onclick = () => {
+    if (!cfg || !confirm('Deconectezi sincronizarea? Datele rămân pe acest dispozitiv.')) return;
+    cfg = null; clearTimeout(syncTimer); try { localStorage.removeItem(SKEY); } catch (e) {}
+    $('syRepo').value = ''; setSync('off');
+  };
+  $('syncChip').onclick = () => {
+    if (cfg) { sync(); return; }
+    const d = document.querySelector('details'); d.open = true; $('syRepo').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  // ---- bucla de actualizare ----
+  function tick() {
+    for (const el of document.querySelectorAll('#list .task')) {
+      const t = state.tasks.find(x => x.id === el.dataset.id);
+      if (t) el.querySelector('.w').textContent = fmtSec(workedSec(t));
+    }
+    renderMeters();
+    if (!$('detail').hidden) renderDetail(false);
+    checkThresholds(); checkLeftover(); renderBanner();
+  }
+  setInterval(tick, 15000);
+  setInterval(() => { if (!document.hidden) sync(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); sync(); } });
+  window.addEventListener('online', () => sync());
+
+  // ---- init ----
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+  updateNotifBtn();
+  render();
+  setSync(cfg ? 'idle' : 'off');
+  if (cfg) $('syRepo').value = cfg.repo;
+  uiReady = true; updateInd();
+  checkThresholds();
+  persist();
+  checkLeftover();                 // salvează migrarea (câmpurile noi), fără să marcheze task-uri ca modificate
+  if (cfg) sync();
+})();
+</script>
+</body>
+</html>
